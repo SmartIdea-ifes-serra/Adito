@@ -42,18 +42,28 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   </tr>
   <tr>
     <td valign="top">
-      <strong>Histórico de conversas</strong><br><br>
-      Retome consultas anteriores e acompanhe suas análises a partir das conversas armazenadas localmente.
+      <strong>Explorar dados</strong><br><br>
+      Navegue pelo catálogo de tabelas acadêmicas, pesquise registros, aplique filtros e agrupamentos para consultar os dados sem precisar usar o chat.
     </td>
     <td valign="top">
-      <strong>Dashboard geral</strong> · Indicadores acadêmicos<br><br>
-      Visualize um panorama da pesquisa com gráficos e indicadores predefinidos, como número de projetos, orientadores e investimento estimado. O painel está implementado no código, mas não aparece no menu lateral da versão atual.
+      <strong>Relatórios</strong><br><br>
+      Monte relatórios a partir das respostas do chat, organize suas seções e exporte o resultado em PDF.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <strong>Exploração de dados</strong><br><br>
-      Consulte informações acadêmicas e explore os resultados disponíveis por meio de tabelas e filtros.
+      <strong>Exportar dados</strong><br><br>
+      Exporte os dados das tabelas e dos gráficos gerados no chat em CSV ou Excel (.xlsx), para utilizar em planilhas e outras análises.
+    </td>
+    <td valign="top">
+      <strong>Histórico de conversas</strong><br><br>
+      Retome consultas anteriores e acompanhe suas análises a partir das conversas armazenadas localmente.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <strong>Configurações</strong><br><br>
+      Configure o provedor e o modelo de IA compatíveis e gerencie sua chave de API, quando necessária.
     </td>
     <td valign="top">
       <strong>Atualizações</strong><br><br>
@@ -62,6 +72,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   </tr>
 </table>
 
+> As funcionalidades acima refletem a branch `development`. A versão disponível na página de releases pode não incluir todos os recursos mais recentes.
 
 ### Download e instalação
 
@@ -103,7 +114,7 @@ sudo apt install ./Adito_0.1.1_amd64.deb
 3. Acesse o chat ou explore os dados disponíveis no aplicativo.
 
 > [!IMPORTANT]
-> A chave institucional da base de dados e a chave de API da IA são diferentes. O instalador é público, mas a base acadêmica é distribuída separadamente e protegida por criptografia. Solicite a chave dos dados à equipe responsável por um canal autorizado.
+> A chave institucional da base de dados e a chave de API da IA (quando exigida pelo provedor) são diferentes. O instalador é público, mas a base acadêmica é distribuída separadamente e protegida por criptografia. Solicite a chave dos dados à equipe responsável por um canal autorizado.
 
 #### Atualizações
 
@@ -111,13 +122,9 @@ O aplicativo verifica novas versões do programa e da base de dados. Quando houv
 
 ### Fontes de dados
 
-Os dados vêm dos pipelines, painéis e agentes do [**ifesserra-lab**](https://github.com/ifesserra-lab).
-
-[**Site → ifesserra-lab.github.io**](https://ifesserra-lab.github.io/) &nbsp;·&nbsp; [**Painel de Extensão →**](https://ifesserra-lab.github.io/src/) &nbsp;·&nbsp; [**Pesquisa STEM →**](https://ifesserra-lab.github.io/pesquisa-stem.html)
+Os dados são extraídos pelo ETL do próprio Adito ([`Adito/etl`](Adito/etl/)) a partir de quatro fontes acadêmicas. O processo de extração, transformação e carga integra os registros em uma base SQLite.
 
 #### Fontes originais dos dados
-
-O Adito integra informações de quatro fontes acadêmicas por meio de um processo de extração, transformação e carga de dados (ETL).
 
 | Fonte | Informações disponíveis na base |
 | :--- | :--- |
@@ -150,7 +157,9 @@ O ETL também realiza cruzamentos entre as fontes para relacionar registros acad
 
 ### Arquitetura
 
-O Adito integra as fontes acadêmicas em uma base SQLite e utiliza um núcleo Python para interpretar as consultas e apresentar os resultados na interface desktop.
+O funcionamento do Adito é dividido em dois fluxos independentes: a utilização do aplicativo no computador do usuário e a preparação e publicação da base acadêmica pela equipe de dados.
+
+#### Aplicação desktop — computador do usuário
 
 ```text
 Usuário
@@ -161,20 +170,54 @@ Tauri / Rust
    ↕  STDIO
 Núcleo Python / LangGraph
    ├──→ dados.db (somente leitura)
-   ├──↔ app.db (dados da aplicação)
+   ├──↔ app.db (histórico e painéis)
    └──↔ Provedor de IA
-
-SRC · SigPesq · Lattes · CNPq/DGP
-                ↓
-            ETL Python
-                ↓
-             dados.db
 ```
 
-A interface desktop se comunica com o núcleo Python por STDIO (entrada e saída padrão), sem depender de um servidor HTTP local. O aplicativo utiliza dois bancos SQLite:
+A interface desktop se comunica com o núcleo Python por meio do Tauri, utilizando STDIO (entrada e saída padrão), sem depender de um servidor HTTP local. O núcleo consulta a base acadêmica (`dados.db`) em modo somente leitura e utiliza o `app.db` para armazenar informações da aplicação, como histórico de conversas e painéis personalizados.
 
-- `dados.db`: base acadêmica utilizada pelo núcleo em modo somente leitura.
-- `app.db`: informações locais da aplicação, como histórico, dashboards e configurações de conhecimento.
+#### Preparação e distribuição da base — equipe de dados
+
+```text
+SRC · SigPesq · CNPq/DGP · Lattes
+   ↓
+adito-etl: extração e transformação (brutos/)
+   ↓
+Cruzamento de pessoas por nome (trabalho/pessoas.json)
+   ↓
+popular_banco.py: geração do dados.db
+   ↓
+Tabelas relacionais e 6 views analíticas
+   ↓
+publicar_dados.sh: criptografia AES-256-GCM
+   ↓
+GitHub Releases: release dados (base cifrada + manifest.json)
+   ↓
+Aplicativo: download, verificação SHA-256 e descriptografia
+com a chave institucional
+```
+
+A equipe de dados executa `make etl` para extrair, transformar, cruzar e carregar as informações no SQLite. Na carga de referência, 42 tabelas contêm dados; a quantidade de tabelas populadas pode variar entre cargas. As seis views analíticas organizam as consultas.
+
+Com `make publicar-dados`, a equipe cifra e publica a base na [release de dados](https://github.com/SmartIdea-ifes-serra/Adito/releases/tag/dados). Conforme o [ADR-0007](Docs/ADR/ADR-0007-distribuicao-criptografada-dados-db.md), o instalador não inclui a base acadêmica: o aplicativo baixa o pacote cifrado, verifica sua integridade por SHA-256 e o decifra com a chave institucional.
+
+**O usuário final não precisa executar o ETL, montar o banco ou publicar os dados.** Esses procedimentos são de responsabilidade da equipe de dados.
+
+### Desenvolvimento
+
+Os comandos abaixo devem ser executados na raiz do repositório, em um ambiente compatível com o Makefile (Linux ou WSL, por exemplo). Consulte os [pré-requisitos da aplicação desktop](Adito/app/README.md) e a [configuração do ETL](Adito/etl/README.md) antes de começar.
+
+| Comando | Finalidade |
+| :--- | :--- |
+| `make setup` | Configura os ambientes virtuais Python e instala as dependências do aplicativo, frontend e ETL. |
+| `make dev` | Reconstrói a base a partir dos dados brutos existentes e inicia o aplicativo desktop. |
+| `make desktop` | Inicia o aplicativo desktop utilizando a base existente. |
+| `make db` | Reconstrói o `dados.db` e as seis views analíticas a partir dos dados brutos do ETL. |
+| `make etl` | Executa o ciclo completo de extração, cruzamento e carga; exige as credenciais das fontes autenticadas. |
+
+Após `make setup`, se os dados brutos já estiverem disponíveis, execute `make dev`. Caso contrário, obtenha os dados com a equipe ou, se tiver as credenciais autorizadas, configure e execute `make etl` antes de iniciar o aplicativo.
+
+Use `make help` para consultar todos os comandos disponíveis.
 
 ### Testes
 
