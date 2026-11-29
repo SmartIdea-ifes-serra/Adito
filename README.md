@@ -3,7 +3,7 @@
     <source media="(prefers-color-scheme: dark)" srcset="./Adito/app/frontend-vue/public/brand/adito-dark.png">
     <img src="./Adito/app/frontend-vue/public/brand/adito-light.png" alt="Logo oficial do Adito" width="100">
   </picture>
-  <h3>Adito</h3>
+  <h1>Adito</h1>
   <p><strong>Assistente de pesquisa e extensão do IFES</strong></p>
   <p>Dados acadêmicos em um só lugar. Respostas em linguagem natural.</p>
   <p>
@@ -13,7 +13,7 @@
 
 ---
 
-### Sobre o Adito
+## Sobre o Adito
 
 > **Adito** — do grego *ádyton*, o recinto interno onde o oráculo falava.
 
@@ -27,7 +27,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   </tr>
 </table>
 
-### Funcionalidades
+## Funcionalidades
 
 <table>
   <tr>
@@ -46,13 +46,13 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
       Navegue pelo catálogo de tabelas acadêmicas, pesquise registros, aplique filtros e agrupamentos para consultar os dados sem precisar usar o chat.
     </td>
     <td valign="top">
-      <strong>Relatórios</strong><br><br>
+      <strong>Relatórios em PDF</strong><br><br>
       Monte relatórios a partir das respostas do chat, organize suas seções e exporte o resultado em PDF.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <strong>Exportar dados</strong><br><br>
+      <strong>Exportação CSV/Excel</strong><br><br>
       Exporte os dados das tabelas e dos gráficos gerados no chat em CSV ou Excel (.xlsx), para utilizar em planilhas e outras análises.
     </td>
     <td valign="top">
@@ -74,7 +74,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
 
 > As funcionalidades acima refletem a branch `development`. A versão disponível na página de releases pode não incluir todos os recursos mais recentes.
 
-### Download e instalação
+## Download e instalação
 
 **[Acessar a versão mais recente do Adito](https://github.com/SmartIdea-ifes-serra/Adito/releases/latest)**
 
@@ -89,42 +89,50 @@ Na página da release, localize a seção **Assets** e baixe o arquivo correspon
 
 Não é necessário instalar Python, Node.js ou Rust para utilizar o aplicativo distribuído nas releases. Os arquivos `.sig`, `latest.json` e os pacotes **Source code** não são instaladores.
 
-#### Windows
+### Windows
 
 1. Baixe o arquivo `*-setup.exe`.
 2. Abra o instalador e siga as instruções exibidas.
 3. Ao finalizar, abra o Adito pelo menu Iniciar.
 
-#### Linux
+### Linux
 
 **AppImage:** baixe o arquivo `.AppImage`, abra suas propriedades, permita a execução como programa e execute-o.
 
-**DEB:** em distribuições compatíveis, como Ubuntu e Debian, abra o arquivo `.deb` com o instalador de pacotes do sistema. Também é possível instalá-lo pelo terminal, por exemplo (ajuste a versão para o nome do arquivo baixado):
+**DEB:** em distribuições compatíveis, como Ubuntu e Debian, abra o arquivo `.deb` com o instalador de pacotes do sistema. Também é possível instalá-lo pelo terminal. Substitua `<versão>` pela versão do arquivo baixado e execute o comando na pasta onde ele foi salvo:
 
 ```bash
-sudo apt install ./Adito_0.1.1_amd64.deb
+sudo apt install "./Adito_<versão>_amd64.deb"
 ```
 
 > Atualmente, os instaladores publicados são destinados a Windows e Linux de 64 bits. Não há instalador oficial para macOS na release disponível.
 
-#### Primeiro acesso
+### Primeiro acesso
 
 1. Abra o Adito e informe a **chave institucional dos dados** fornecida pela equipe responsável. Selecione **Baixar os dados** e aguarde a conclusão.
-2. Para utilizar o chat, abra **Configurações** e configure o provedor de IA disponível na sua versão.
+2. Para utilizar o chat, abra **Configurações**, selecione um provedor de IA disponível na sua versão, escolha o modelo e informe a chave de API, quando exigida. Teste e salve a configuração.
 3. Acesse o chat ou explore os dados disponíveis no aplicativo.
+
+**Provedores de IA suportados:** Gemini, OpenAI, OpenRouter, Mistral AI, Z.AI (GLM), Together AI, Fireworks AI e Ollama. O catálogo corresponde à implementação da branch `development`; versões anteriores podem oferecer menos opções.
+
+O **Ollama** permite executar modelos de IA localmente, sem chave de API quando configurado em um servidor local. Para utilizá-lo, é necessário ter o Ollama instalado e o modelo desejado disponível no computador.
 
 > [!IMPORTANT]
 > A chave institucional da base de dados e a chave de API da IA (quando exigida pelo provedor) são diferentes. O instalador é público, mas a base acadêmica é distribuída separadamente e protegida por criptografia. Solicite a chave dos dados à equipe responsável por um canal autorizado.
 
-#### Atualizações
+### Atualizações
 
-O aplicativo verifica novas versões do programa e da base de dados. Quando houver uma atualização disponível, um aviso será exibido na barra lateral. Na versão `v0.1.1`, usuários dos pacotes `.deb` e `.msi` devem atualizar o aplicativo manualmente pela página de releases.
+O aplicativo verifica novas versões do programa e da base de dados. Por padrão, um aviso é exibido na barra lateral quando há uma atualização disponível.
 
-### Fontes de dados
+Nas versões que incluem esse recurso, é possível habilitar a opção **Atualização automática (app e dados)** em **Configurações → Atualizações**. A opção é desativada por padrão (opt-in). Quando ativada, o aplicativo pode baixar atualizações em segundo plano, aguardar a conclusão de consultas no chat e avisar antes de reiniciar, com a opção de adiar. A base acadêmica também pode ser atualizada automaticamente quando não for necessária uma nova chave institucional.
+
+Para os pacotes `.deb` e `.msi`, quando o atualizador não oferecer suporte ao formato instalado, baixe e instale a nova versão pela [página de releases](https://github.com/SmartIdea-ifes-serra/Adito/releases/latest).
+
+## Fontes de dados
 
 Os dados são extraídos pelo ETL do próprio Adito ([`Adito/etl`](Adito/etl/)) a partir de quatro fontes acadêmicas. O processo de extração, transformação e carga integra os registros em uma base SQLite.
 
-#### Fontes originais dos dados
+### Fontes originais dos dados
 
 | Fonte | Informações disponíveis na base |
 | :--- | :--- |
@@ -135,7 +143,7 @@ Os dados são extraídos pelo ETL do próprio Adito ([`Adito/etl`](Adito/etl/)) 
 
 O ETL também realiza cruzamentos entre as fontes para relacionar registros acadêmicos e apoiar análises integradas. As consultas analíticas utilizam seis visões de dados no SQLite, dedicadas a ações e participações em extensão, projetos de pesquisa, orientações e bolsas, produção científica e grupos de pesquisa.
 
-### Tecnologias utilizadas
+## Tecnologias utilizadas
 
 <p align="center">
   <a href="https://vuejs.org/"><img alt="Vue.js" src="https://img.shields.io/badge/Vue.js-35495E?style=flat-square&amp;logo=vuedotjs&amp;logoColor=4FC08D"></a>
@@ -155,11 +163,11 @@ O ETL também realiza cruzamentos entre as fontes para relacionar registros acad
 | Testes | [Pytest](https://docs.pytest.org/), [unittest](https://docs.python.org/3/library/unittest.html), [Vitest](https://vitest.dev/) e [Playwright](https://playwright.dev/) |
 | Distribuição e automação | [PyInstaller](https://pyinstaller.org/), [Make](https://www.gnu.org/software/make/) e [GitHub Actions](https://docs.github.com/actions) |
 
-### Arquitetura
+## Arquitetura
 
 O funcionamento do Adito é dividido em dois fluxos independentes: a utilização do aplicativo no computador do usuário e a preparação e publicação da base acadêmica pela equipe de dados.
 
-#### Aplicação desktop — computador do usuário
+### Aplicação desktop — computador do usuário
 
 ```text
 Usuário
@@ -176,7 +184,7 @@ Núcleo Python / LangGraph
 
 A interface desktop se comunica com o núcleo Python por meio do Tauri, utilizando STDIO (entrada e saída padrão), sem depender de um servidor HTTP local. O núcleo consulta a base acadêmica (`dados.db`) em modo somente leitura e utiliza o `app.db` para armazenar informações da aplicação, como histórico de conversas e painéis personalizados.
 
-#### Preparação e distribuição da base — equipe de dados
+### Preparação e distribuição da base — equipe de dados
 
 ```text
 SRC · SigPesq · CNPq/DGP · Lattes
@@ -197,13 +205,13 @@ Aplicativo: download, verificação SHA-256 e descriptografia
 com a chave institucional
 ```
 
-A equipe de dados executa `make etl` para extrair, transformar, cruzar e carregar as informações no SQLite. Na carga de referência, 42 tabelas contêm dados; a quantidade de tabelas populadas pode variar entre cargas. As seis views analíticas organizam as consultas.
+A equipe de dados executa `make etl` para extrair, transformar, cruzar e carregar as informações no SQLite. O script de carga popula as tabelas relacionais conforme os registros disponíveis; a quantidade de tabelas com dados pode variar entre cargas. As seis views analíticas organizam as consultas.
 
 Com `make publicar-dados`, a equipe cifra e publica a base na [release de dados](https://github.com/SmartIdea-ifes-serra/Adito/releases/tag/dados). Conforme o [ADR-0007](Docs/ADR/ADR-0007-distribuicao-criptografada-dados-db.md), o instalador não inclui a base acadêmica: o aplicativo baixa o pacote cifrado, verifica sua integridade por SHA-256 e o decifra com a chave institucional.
 
 **O usuário final não precisa executar o ETL, montar o banco ou publicar os dados.** Esses procedimentos são de responsabilidade da equipe de dados.
 
-### Desenvolvimento
+## Desenvolvimento
 
 Os comandos abaixo devem ser executados na raiz do repositório, em um ambiente compatível com o Makefile (Linux ou WSL, por exemplo). Consulte os [pré-requisitos da aplicação desktop](Adito/app/README.md) e a [configuração do ETL](Adito/etl/README.md) antes de começar.
 
@@ -219,7 +227,7 @@ Após `make setup`, se os dados brutos já estiverem disponíveis, execute `make
 
 Use `make help` para consultar todos os comandos disponíveis.
 
-### Testes
+## Testes
 
 ```bash
 make test
@@ -238,7 +246,7 @@ Outras verificações disponíveis:
 
 Os testes E2E exigem o Chromium do Playwright. A avaliação de acurácia com LLM Judge requer configuração da API do Gemini. Consulte `make help` e a documentação técnica para opções e requisitos adicionais.
 
-### Documentação
+## Documentação
 
 | Documento | Descrição |
 | :--- | :--- |
