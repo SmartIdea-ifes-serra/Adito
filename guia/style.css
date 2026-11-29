@@ -1,9 +1,9 @@
-@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("https://raw.githubusercontent.com/SmartIdea-ifes-serra/Adito/c788c3981aca727e729dd3b36a8efb24aea16939/Adito/app/frontend-vue/public/fonts/ibm-plex-1.ttf") format("truetype");}
-@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("https://raw.githubusercontent.com/SmartIdea-ifes-serra/Adito/c788c3981aca727e729dd3b36a8efb24aea16939/Adito/app/frontend-vue/public/fonts/ibm-plex-2.ttf") format("truetype");}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url("https://raw.githubusercontent.com/SmartIdea-ifes-serra/Adito/c788c3981aca727e729dd3b36a8efb24aea16939/Adito/app/frontend-vue/public/fonts/ibm-plex-3.ttf") format("truetype");}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url("https://raw.githubusercontent.com/SmartIdea-ifes-serra/Adito/c788c3981aca727e729dd3b36a8efb24aea16939/Adito/app/frontend-vue/public/fonts/ibm-plex-4.ttf") format("truetype");}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url("https://raw.githubusercontent.com/SmartIdea-ifes-serra/Adito/c788c3981aca727e729dd3b36a8efb24aea16939/Adito/app/frontend-vue/public/fonts/ibm-plex-5.ttf") format("truetype");}
-@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url("https://raw.githubusercontent.com/SmartIdea-ifes-serra/Adito/c788c3981aca727e729dd3b36a8efb24aea16939/Adito/app/frontend-vue/public/fonts/ibm-plex-6.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/ibm-plex-1.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("assets/fonts/ibm-plex-2.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/ibm-plex-3.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url("assets/fonts/ibm-plex-4.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url("assets/fonts/ibm-plex-5.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/ibm-plex-6.ttf") format("truetype");}
 /* Cores da interface do Adito Desktop. */
 :root {
   color-scheme: light;
@@ -46,11 +46,14 @@ a{color:var(--accent-text);text-underline-offset:3px}
 button,input{font:inherit}
 button{cursor:pointer}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-h1,h2,h3,h4,p{margin-top:0}
-h1,h2,h3,h4{font-weight:600;line-height:1.2;letter-spacing:-.025em}
+h1,h2,h3,h4,h5,p{margin-top:0}
+h1,h2,h3,h4,h5{font-weight:600;line-height:1.2;letter-spacing:-.025em}
 h2{font-size:clamp(1.8rem,3.3vw,2.65rem);margin-bottom:15px}
 h3{font-size:1.22rem;margin-bottom:10px}
 h4{font-size:1rem;margin:18px 0 8px}
+h5{font-size:.94rem;margin:14px 0 8px}
+.step-body li + li{margin-top:.5rem}
+.card h4{font-size:1.22rem;margin:0 0 10px}
 p{margin-bottom:14px}
 p:last-child{margin-bottom:0}
 code{font:0.9em "IBM Plex Mono",monospace;overflow-wrap:anywhere}

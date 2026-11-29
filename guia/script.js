@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const feedback = document.querySelector('#feedback');
   const empty = document.querySelector('#empty');
   let activeFilter = 'todos';
+  const copyStates = new WeakMap();
 
   function normalize(text) {
     return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -68,7 +69,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let count = 0;
     for (const question of questions) {
       const matchesCategory = activeFilter === 'todos' || question.dataset.category === activeFilter;
-      question.hidden = !matchesCategory || !normalize(question.textContent).includes(term);
+      const searchableText = `${question.querySelector('p').textContent} ${question.querySelector('small').textContent}`;
+      question.hidden = !matchesCategory || !normalize(searchableText).includes(term);
       if (!question.hidden) count++;
     }
     empty.hidden = count !== 0;
@@ -89,7 +91,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function copyQuestion(text, button) {
-    const label = 'Copiar';
+    const previous = copyStates.get(button);
+    if (previous?.timer !== undefined) clearTimeout(previous.timer);
+    const state = { timer: undefined };
+    copyStates.set(button, state);
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
@@ -107,13 +112,20 @@ document.addEventListener('DOMContentLoaded', () => {
           button.focus();
         }
       }
+      if (copyStates.get(button) !== state) return;
       button.textContent = 'Copiado!';
       feedback.textContent = 'Texto copiado.';
     } catch {
+      if (copyStates.get(button) !== state) return;
       button.textContent = 'Selecione o texto';
       feedback.textContent = 'Selecione o texto para copiar a pergunta.';
     }
-    setTimeout(() => { button.textContent = label; }, 1700);
+    state.timer = setTimeout(() => {
+      if (copyStates.get(button) === state) {
+        button.textContent = 'Copiar';
+        copyStates.delete(button);
+      }
+    }, 1700);
   }
 
   questions.forEach((question) => {
