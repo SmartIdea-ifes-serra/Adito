@@ -43,7 +43,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   <tr>
     <td valign="top">
       <strong>Explorar dados</strong><br><br>
-      Navegue pelas tabelas acadêmicas, pesquise registros, escolha as colunas exibidas, visualize gráficos por agrupamento e abra abas de consulta SQL para escrever suas próprias consultas, sem precisar usar o chat.
+      Escolha uma tabela acadêmica, pesquise registros, selecione as colunas exibidas, visualize gráficos por agrupamento ou escreva consultas SQL (<code>SELECT</code>) em abas, sem utilizar a IA. As consultas SQL retornam até 1.000 linhas, com visualização em tabela ou gráfico, quando aplicável, e opção de fixar os resultados no Meu painel.
     </td>
     <td valign="top">
       <strong>Relatórios em PDF</strong><br><br>
@@ -63,7 +63,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   <tr>
     <td valign="top">
       <strong>Configurações</strong><br><br>
-      Configure o provedor e o modelo de IA e a chave de API, quando necessária. Gerencie os contextos de dados, acompanhe a auditoria SQL e consulte o estado do sistema e suas atualizações.
+      Gerencie o aplicativo em quatro abas: Provedor de IA, Contextos de dados, Auditoria SQL e Sistema. Configure o provedor e o modelo de IA, gerencie a chave de API quando necessária, acompanhe a auditoria SQL e consulte o estado do sistema e suas atualizações.
     </td>
     <td valign="top">
       <strong>Atualizações</strong><br><br>
