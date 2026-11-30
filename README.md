@@ -43,7 +43,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   <tr>
     <td valign="top">
       <strong>Explorar dados</strong><br><br>
-      Navegue pelo catálogo de tabelas acadêmicas, pesquise registros, aplique filtros e agrupamentos para consultar os dados sem precisar usar o chat.
+      Navegue pelas tabelas acadêmicas, pesquise registros, escolha as colunas exibidas, visualize gráficos por agrupamento e abra abas de consulta SQL para escrever suas próprias consultas, sem precisar usar o chat.
     </td>
     <td valign="top">
       <strong>Relatórios em PDF</strong><br><br>
@@ -63,7 +63,7 @@ O Adito é um aplicativo desktop com inteligência artificial que reúne informa
   <tr>
     <td valign="top">
       <strong>Configurações</strong><br><br>
-      Configure o provedor e o modelo de IA compatíveis e gerencie sua chave de API, quando necessária.
+      Configure o provedor e o modelo de IA e a chave de API, quando necessária. Gerencie os contextos de dados, acompanhe a auditoria SQL e consulte o estado do sistema e suas atualizações.
     </td>
     <td valign="top">
       <strong>Atualizações</strong><br><br>
@@ -110,7 +110,7 @@ sudo apt install "./Adito_<versão>_amd64.deb"
 ### Primeiro acesso
 
 1. Abra o Adito e informe a **chave institucional dos dados** fornecida pela equipe responsável. Selecione **Baixar os dados** e aguarde a conclusão.
-2. Para utilizar o chat, abra **Configurações**, selecione um provedor de IA disponível na sua versão, escolha o modelo e informe a chave de API, quando exigida. Teste e salve a configuração.
+2. Para utilizar o chat, abra **Configurações** (aba **Provedor de IA**, nas versões com a nova organização), selecione um provedor disponível na sua versão, escolha o modelo e informe a chave de API, quando exigida. Teste e salve a configuração.
 3. Acesse o chat ou explore os dados disponíveis no aplicativo.
 
 **Provedores de IA suportados:** Gemini, OpenAI, OpenRouter, Mistral AI, Z.AI (GLM), Together AI, Fireworks AI e Ollama. O catálogo corresponde à implementação da branch `development`; versões anteriores podem oferecer menos opções.
@@ -124,7 +124,7 @@ O **Ollama** permite executar modelos de IA localmente, sem chave de API quando 
 
 O aplicativo verifica novas versões do programa e da base de dados. Por padrão, um aviso é exibido na barra lateral quando há uma atualização disponível.
 
-Nas versões que incluem esse recurso, é possível habilitar a opção **Atualização automática (app e dados)** em **Configurações → Atualizações**. A opção é desativada por padrão (opt-in). Quando ativada, o aplicativo pode baixar atualizações em segundo plano, aguardar a conclusão de consultas no chat e avisar antes de reiniciar, com a opção de adiar. A base acadêmica também pode ser atualizada automaticamente quando não for necessária uma nova chave institucional.
+Na organização atual da `development`, é possível habilitar a opção **Atualização automática (app e dados)** em **Configurações → Sistema**. A opção é desativada por padrão (opt-in). Quando ativada, o aplicativo pode baixar atualizações em segundo plano, aguardar a conclusão de consultas no chat e avisar antes de reiniciar, com a opção de adiar. A base acadêmica também pode ser atualizada automaticamente quando não for necessária uma nova chave institucional.
 
 Para os pacotes `.deb` e `.msi`, quando o atualizador não oferecer suporte ao formato instalado, baixe e instale a nova versão pela [página de releases](https://github.com/SmartIdea-ifes-serra/Adito/releases/latest).
 
@@ -178,11 +178,12 @@ Tauri / Rust
    ↕  STDIO
 Núcleo Python / LangGraph
    ├──→ dados.db (somente leitura)
-   ├──↔ app.db (histórico e painéis)
-   └──↔ Provedor de IA
+   ├──↔ app.db (histórico, painéis e vetores locais complementares)
+   ├──→ Modelo local de embeddings (busca semântica)
+   └──↔ Provedor de IA (chat)
 ```
 
-A interface desktop se comunica com o núcleo Python por meio do Tauri, utilizando STDIO (entrada e saída padrão), sem depender de um servidor HTTP local. O núcleo consulta a base acadêmica (`dados.db`) em modo somente leitura e utiliza o `app.db` para armazenar informações da aplicação, como histórico de conversas e painéis personalizados.
+A interface desktop se comunica com o núcleo Python por meio do Tauri, utilizando STDIO (entrada e saída padrão), sem depender de um servidor HTTP local. O núcleo consulta a base acadêmica (`dados.db`) em modo somente leitura e utiliza o `app.db` para armazenar informações da aplicação, como histórico de conversas e painéis personalizados. A busca semântica usa um modelo de embeddings local, sem consumir a API do provedor de IA para gerar vetores. Quando a base e o modelo são compatíveis, o núcleo pode complementar os vetores na máquina do usuário e guardar apenas os novos vetores no `app.db`.
 
 ### Preparação e distribuição da base — equipe de dados
 
@@ -197,17 +198,29 @@ popular_banco.py: geração do dados.db
    ↓
 Tabelas relacionais e 6 views analíticas
    ↓
-publicar_dados.sh: criptografia AES-256-GCM
+publicar_dados.sh: prepara uma cópia do dados.db
    ↓
-GitHub Releases: release dados (base cifrada + manifest.json)
+gerar_embeddings_dados.py: gera vetores locais de busca
+na cópia do banco, sem API
    ↓
-Aplicativo: download, verificação SHA-256 e descriptografia
-com a chave institucional
+Criptografia AES-256-GCM e geração do manifest.json
+   ↓
+GitHub Releases: release dados
+   ├── Base cifrada + manifest.json
+   └── modelo.json + modelo-<chave>-<sha12>.tar.gz
+       (modelo local, sem criptografia; publicado quando muda)
+   ↓
+Aplicativo: baixa e verifica os arquivos por SHA-256,
+decifra a base com a chave institucional e carrega o modelo local
 ```
 
 A equipe de dados executa `make etl` para extrair, transformar, cruzar e carregar as informações no SQLite. O script de carga popula as tabelas relacionais conforme os registros disponíveis; a quantidade de tabelas com dados pode variar entre cargas. As seis views analíticas organizam as consultas.
 
-Com `make publicar-dados`, a equipe cifra e publica a base na [release de dados](https://github.com/SmartIdea-ifes-serra/Adito/releases/tag/dados). Conforme o [ADR-0007](Docs/ADR/ADR-0007-distribuicao-criptografada-dados-db.md), o instalador não inclui a base acadêmica: o aplicativo baixa o pacote cifrado, verifica sua integridade por SHA-256 e o decifra com a chave institucional.
+Com `make publicar-dados`, o script `publicar_dados.sh` prepara uma cópia do banco e executa `gerar_embeddings_dados.py` para gerar os vetores de busca semântica com o modelo local, sem chamadas à API de IA. Em seguida, cifra a cópia com AES-256-GCM e gera o `manifest.json`. O banco original não é alterado.
+
+A [release de dados](https://github.com/SmartIdea-ifes-serra/Adito/releases/tag/dados) recebe o pacote cifrado e seu manifesto, além do modelo local de embeddings (`modelo.json` e `modelo-<chave>-<sha12>.tar.gz`), publicado sem criptografia quando a chave do modelo muda.
+
+Conforme o [ADR-0007](Docs/ADR/ADR-0007-distribuicao-criptografada-dados-db.md) e o [ADR-0009](Docs/ADR/ADR-0009-embeddings-locais-no-dados-db.md), o instalador não inclui a base acadêmica nem o modelo local. O aplicativo baixa os arquivos necessários, confere sua integridade por SHA-256, decifra a base com a chave institucional e utiliza o modelo local para a busca semântica.
 
 **O usuário final não precisa executar o ETL, montar o banco ou publicar os dados.** Esses procedimentos são de responsabilidade da equipe de dados.
 
@@ -233,11 +246,19 @@ Use `make help` para consultar todos os comandos disponíveis.
 make test
 ```
 
-Outras verificações disponíveis:
+O `make test` executa sequencialmente as quatro suítes rápidas/offline abaixo, que também podem ser executadas separadamente:
 
 | Comando | Finalidade |
 | :--- | :--- |
-| `make test-front` | Testes unitários do frontend. |
+| `make test-etl` | Testes automatizados do ETL (Pytest). |
+| `make test-core` | Testes unitários e de regressão do núcleo Python. |
+| `make test-mcp` | Testes de contrato e integração STDIO/MCP. |
+| `make test-front` | Testes unitários do frontend Vue (Vitest). |
+
+Outras verificações, não incluídas em `make test`:
+
+| Comando | Finalidade |
+| :--- | :--- |
 | `make test-e2e` | Testes de interface com Playwright e IPC simulado. |
 | `make test-e2e-live` | Testes de integração com o núcleo Python e a base local. |
 | `make test-tauri` | Testes da camada Rust/Tauri. |
