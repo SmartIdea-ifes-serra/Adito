@@ -44,6 +44,18 @@ Exportação direta dos dados completos retornados em tabelas e gráficos das re
 Correção de integridade da carga ETL (`orientacao` deduplicada por `id_origem` com atualização de estado mutável e `etl-cruzar` automático no `make db`), refatoração das 6 views analíticas em `04_fatos_views.sql` (remoção de colunas redundantes/constantes, `flag_*`, chaves `id_pessoa_<papel>` e IDs estruturais, novos atributos sem *fan-out* e política única de ausentes), proteção de compatibilidade de schema no Tauri (`FORMATO = 2`) e alinhamento completo de contexto, validador SQL, dashboard, spec e testes. Origem: `Adito/docs/discovery/refatoracao-etl-views-analiticas.md` e `Adito/docs/requirements/refatoracao-etl-views-analiticas.md`.
 - **Stories**: US-ETL-09 e US-SQLITE-05.
 
+### EPIC-17: Embeddings locais no `dados.db` e respostas mais estáveis (PR #141)
+Troca dos embeddings por API por um modelo local (`e5-small-int8`, fastembed/ONNX): os vetores dos valores são gerados na publicação do `dados.db` e completados na máquina do usuário no `app.db`, os exemplos e a Base de conhecimento deixam de usar API, os valores da pergunta são achados sem LLM e o validador recusa filtro com valor inexistente. Origem: [ADR-0009](../../Docs/ADR/ADR-0009-embeddings-locais-no-dados-db.md) e [ADR-0010](../../Docs/ADR/ADR-0010-contexto-da-conversa-no-gerador-de-sql.md).
+- **Stories**: US-EMB-01 a US-EMB-05.
+
+### EPIC-18: Padronização de Dropdowns, Cancelamento Seguro e Unificação de Configurações
+Criação de componente reutilizável (`AppSelect.vue`) no padrão visual de cores, tema claro/escuro e acessibilidade do `ProviderSelect.vue` com posicionamento via `Teleport` para substituir os `<select>` nativos do aplicativo (Chat, Dashboard e Explorar Dados), confirmação prévia + botão **Cancelar** com confirmação + cancelamento cooperativo real via RPC `$cancel` (`threading.Event`) e guarda de rota em **Carregar e indexar contextos**, além da unificação de **Configurações** (`/configuracoes`) e **Administração** (`/admin`) em uma única tela **Configurações** com 4 abas (**Provedor de IA**, **Contextos de dados**, **Auditoria SQL** e **Sistema**), remoção completa da funcionalidade de **Base de conhecimento** (UI + RPCs `admin.trainings.*`) e limpeza da aba **Sistema** (versão real via Tauri `getVersion()`, status dos bancos, atualização automática e IA em operação, sem *SQLite Vec*). Origem: `Adito/docs/discovery/ux-dropdowns-e-cancelamento-indexacao.md`, `Adito/docs/requirements/ux-dropdowns-e-cancelamento-indexacao.md`, `Adito/docs/discovery/unificacao-configuracoes-administracao.md` e `Adito/docs/requirements/unificacao-configuracoes-administracao.md`.
+- **Stories**: US-ADM-01 a US-ADM-05.
+
+### EPIC-19: Explorar dados (Issue #134)
+Redesenho da tela Explorar dados: tabela escolhida no topo, busca e colunas visíveis na lateral, cabeçalho e primeira coluna fixos e paginação sem piscar; abas de consulta SQL só com `SELECT` e sem IA (`explorer.sql`, até 1.000 linhas) com tabela, gráfico, valor único e fixar no painel; modo Gráfico mantido; nomes amigáveis das tabelas só no front; gráficos sem ID como métrica e com barras horizontais para categorias, também no chat, no Meu painel e no `dashboard_agent`. Origem: issue #134 e revisão de 2026-11-29.
+- **Stories**: US-EXPL-01.
+
 ---
 
 ## User Stories Priorizadas
@@ -194,3 +206,47 @@ Correção de integridade da carga ETL (`orientacao` deduplicada por `id_origem`
 > Total EPIC-16: 8 pts (branch `refactor/138-etl-views-analiticas`, Discovery: `docs/discovery/refatoracao-etl-views-analiticas.md`, Requirements: `docs/requirements/refatoracao-etl-views-analiticas.md`).  
 > - **Vertical Slice 1 (3 pts):** `US-ETL-09` (deduplicação de `orientacao` por `id_origem` preservando estado mutável mais recente em `popular_banco.py` + `etl-cruzar` automático no `make db` quando `brutos/` for mais novo que `pessoas.json`).  
 > - **Vertical Slice 2 (5 pts):** `US-SQLITE-05` (limpeza de colunas redundantes, `flag_*`, IDs estruturais + `id_pessoa_<papel>`, novos atributos, política única de nulos, `FORMATO = 2` em `dados.rs`/`lib.rs` e atualização de consistência em `views.json`, `rules.md`, `examples.json`, `eval_dataset.json`, `sql_validator.py`, `dashboard.py`, spec e `core/tests.py`).
+
+---
+
+### 🗂️ EPIC-17 — Embeddings locais no `dados.db` e respostas mais estáveis (Em revisão no PR #141 desde 29/11/2026)
+
+| ID | Título | Epic | Estimativa (pts) | Prioridade | Depende de | Requisitos | Status |
+|----|--------|------|------------------|------------|------------|------------|--------|
+| [US-EMB-01](stories/US-EMB-01_modelo-local-e-vetores-no-dados-db.md) | Modelo de embedding local e vetores dos valores dentro do dados.db | EPIC-17 | 5 | 🔴 Alta (slice 1) | — | ADR-0009 (decisões 1 a 4) | 👀 Em revisão (PR #141) |
+| [US-EMB-02](stories/US-EMB-02_exemplos-e-base-de-conhecimento-sem-api.md) | Exemplos e Base de conhecimento sem embeddings por API | EPIC-17 | 3 | 🔴 Alta (slice 1) | US-EMB-01 | ADR-0009 (decisão 5) | 👀 Em revisão (PR #141) |
+| [US-EMB-03](stories/US-EMB-03_valores-da-pergunta-sem-llm-e-pergunta-original.md) | Valores da pergunta achados sem LLM, sinônimos do contexto e pergunta original até o SQL | EPIC-17 | 5 | 🔴 Alta (slice 2) | US-EMB-01 | ADR-0009 (decisão 6) | 👀 Em revisão (PR #141) |
+| [US-EMB-04](stories/US-EMB-04_validador-recusa-valor-inexistente.md) | Validador recusa filtro com valor que não existe no dados.db | EPIC-17 | 2 | 🟠 Alta (slice 2) | US-EMB-01 | ADR-0009 (decisão 7) | 👀 Em revisão (PR #141) |
+| [US-EMB-05](stories/US-EMB-05_comparar-modelos-e-calibrar-limites.md) | Comparar modelos de embedding e calibrar os limites de similaridade sem LLM | EPIC-17 | 2 | 🟠 Alta (slice 3) | US-EMB-01, US-EMB-03 | ADR-0009 (riscos) | 🚧 Em andamento |
+
+> Total EPIC-17: 17 pts (Nível ScrumAIDev 1, branch `feat/embeddings-locais` no fork, uma branch com um commit por tarefa).  
+> - **Vertical Slice 1 (8 pts):** `US-EMB-01` e `US-EMB-02` (modelo local, vetores gerados na publicação, Base de conhecimento sem API).  
+> - **Vertical Slice 2 (7 pts):** `US-EMB-03` e `US-EMB-04` (resolvedor determinístico, sinônimos, pergunta original e conferência de valores no validador).  
+> - **Vertical Slice 3 (2 pts):** `US-EMB-05` (comparação de modelos e calibração no `dados.db` real).
+
+---
+
+### 🗂️ EPIC-18 — Padronização de Dropdowns, Cancelamento Seguro e Unificação de Configurações (Atualizado em 29/11/2026)
+
+| ID | Título | Epic | Estimativa (pts) | Prioridade | Depende de | Requisitos | Status |
+|----|--------|------|------------------|------------|------------|------------|--------|
+| [US-ADM-01](stories/US-ADM-01_componente-appselect-padronizacao-dropdowns.md) | Componente `AppSelect` no padrão visual do Adito e substituição dos `<select>` nativos | EPIC-18 | 5 | 🔴 Alta (slice 1) | — | FR01–FR04, BR05, NFR01, NFR02, NFR04 | 🔍 Review |
+| [US-ADM-02](stories/US-ADM-02_cancelamento-cooperativo-backend-indexacao.md) | Cancelamento cooperativo real no núcleo Python (`$cancel`) para indexação de contextos | EPIC-18 | 3 | 🔴 Alta (slice 2) | — | FR09, BR01, BR03, BR04, NFR01, NFR03, NFR04 | 🔍 Review |
+| [US-ADM-03](stories/US-ADM-03_confirmacao-cancelamento-guarda-rota-admin.md) | Confirmação prévia, botão Cancelar com confirmação e guarda de rota em Contextos de dados | EPIC-18 | 3 | 🔴 Alta (slice 2) | US-ADM-02 | FR05–FR08, FR10, BR02, NFR01, NFR03, NFR04, A01–A03 | 🔍 Review |
+| [US-ADM-04](stories/US-ADM-04_remocao-rpcs-trainings-simplificacao-system-status.md) | Remoção dos RPCs `admin.trainings.*` e simplificação de `admin.system_status` no núcleo Python | EPIC-18 | 3 | 🔴 Alta (slice 3) | — | FR09, FR10, BR01, NFR01, NFR04, A01 | 🔍 Review |
+| [US-ADM-05](stories/US-ADM-05_unificacao-configuracoes-administracao-quatro-abas.md) | Unificação de Configurações e Administração em `/configuracoes` (4 abas), remoção da UI de Base de Conhecimento e nova aba Sistema | EPIC-18 | 5 | 🔴 Alta (slice 3) | US-ADM-04 | FR01–FR08, FR11, BR02–BR04, NFR01–NFR04, A02–A03 | 🔍 Review |
+
+> Total EPIC-18: 19 pts (Nível ScrumAIDev 1, branch `feat/administracao-adito`).  
+> - **Vertical Slice 1 (5 pts):** `US-ADM-01` (`AppSelect.vue` no padrão visual/cores do `ProviderSelect.vue`, `Teleport` com flip dinâmico, teclado/ARIA, substituição dos `<select>` nativos e testes Vitest).  
+> - **Vertical Slice 2 (6 pts):** `US-ADM-02` + `US-ADM-03` (cancelamento cooperativo via `$cancel`/`threading.Event` em `admin.bootstrap` e `index_contexto` com integridade do `app.db`, proteção de concorrência 409, confirmação prévia, botão Cancelar com `ConfirmModal` e `onBeforeRouteLeave`).  
+> - **Vertical Slice 3 (8 pts):** `US-ADM-04` + `US-ADM-05` (remoção dos RPCs `admin.trainings.*` e da UI de Base de Conhecimento, unificação em `/configuracoes` com 4 abas e deep-link `?aba=...`, redirect `/admin`, e aba *Sistema* enxuta com versão real via Tauri `getVersion()` e estado real da IA).
+
+---
+
+### 🗂️ EPIC-19 — Explorar dados (Em revisão no PR #144 desde 29/11/2026)
+
+| ID | Título | Epic | Estimativa (pts) | Prioridade | Depende de | Requisitos | Status |
+|----|--------|------|------------------|------------|------------|------------|--------|
+| [US-EXPL-01](stories/US-EXPL-01_explorar-dados-abas-sql.md) | Explorar dados redesenhado, com abas de consulta SQL | EPIC-19 | 8 | 🔴 Alta | — | Issue #134 | 👀 Em revisão (PR #144) |
+
+> Total EPIC-19: 8 pts (Nível ScrumAIDev 1, branch `feat/explorar-dados-sql` no fork).
