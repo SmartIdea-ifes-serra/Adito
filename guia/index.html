@@ -7,7 +7,7 @@
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="top"><div class="shell top-inner"><a class="brand" href="#inicio" aria-label="Adito, início"><img class="brand-icon" src="assets/adito-light.png" data-theme-brand alt="" width="40" height="40"><span>Adito</span></a><a class="repo" href="https://github.com/SmartIdea-ifes-serra/Adito">Repositório</a>
+<header class="top"><div class="shell top-inner"><a class="brand" href="#inicio" aria-label="Adito, início"><img class="brand-icon" src="assets/adito-light.png" data-theme-brand alt="" width="40" height="40"><span>Adito</span></a><a class="repo" href="https://github.com/SmartIdea-ifes-serra/Adito" target="_blank" rel="noopener noreferrer">Repositório</a>
   <button class="theme-toggle" type="button" aria-label="Ativar modo escuro" title="Ativar modo escuro" hidden>
     <svg class="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
@@ -28,7 +28,7 @@
 <div class="grid two">
   <article class="card"><h4>Chat com IA</h4><p>Faça perguntas sobre a base acadêmica e receba respostas em texto, tabelas ou gráficos, quando apropriado.</p></article>
   <article class="card"><h4>Meu painel</h4><p>Monte seu próprio dashboard analítico: salve resultados do chat, como gráficos, tabelas e indicadores, e organize os cartões conforme suas necessidades.</p></article>
-  <article class="card"><h4>Explorar dados</h4><p>Consulte tabelas e visões da base diretamente, com filtros e agrupamentos, sem enviar perguntas à IA nem consumir cota de LLM.</p></article>
+  <article class="card"><h4>Explorar dados</h4><p>Consulte as seis visões analíticas disponíveis, com filtros e agrupamentos, sem enviar perguntas à IA nem consumir cota de LLM.</p></article>
   <article class="card"><h4>Relatórios em PDF</h4><p>Monte relatórios a partir das respostas do chat e utilize a opção de exportar em PDF.</p></article>
   <article class="card"><h4>Exportação CSV e Excel</h4><p>Exporte os dados das tabelas e dos gráficos do chat em CSV ou Excel (.xlsx), quando a opção estiver disponível.</p></article>
   <article class="card"><h4>Configurações</h4><p>Configure a IA e consulte as opções de atualização disponíveis no aplicativo.</p></article>
@@ -98,12 +98,12 @@
   <article class="card">
     <span class="tag">CNPq DGP · Grupos</span>
     <h3>Grupos e seus membros</h3>
-    <p>É possível consultar os grupos do Diretório dos Grupos de Pesquisa que possuem membros registrados, distinguindo vínculos ativos e egressos conforme a coleta. O cadastro geral pode incluir grupos sem membros na visão.</p>
-    <div class="example"><small>PERGUNTA EXEMPLO</small>Quais grupos aparecem no DGP e quem integra cada um?</div>
+    <p>É possível consultar os grupos do Diretório dos Grupos de Pesquisa que possuem membros registrados, distinguindo vínculos ativos e egressos conforme a coleta. Também é possível consultar as linhas de pesquisa registradas para esses grupos. O cadastro geral pode incluir grupos sem membros na visão.</p>
+    <div class="example"><small>PERGUNTA EXEMPLO</small>Quais são as linhas de pesquisa dos grupos cadastrados no DGP?</div>
     <details>
       <summary>Detalhe da base</summary>
       <p><code>vfact_grupo_pesquisa_membro_resolved</code></p>
-      <p>Uma linha por vínculo de membro com grupo. A consulta mostra nome, papel, situação e área do conhecimento registrada. Uma pessoa pode ter vínculos em mais de um grupo.</p>
+      <p>Uma linha por vínculo de membro com grupo. A consulta mostra nome, papel, situação, área do conhecimento e linhas de pesquisa registradas na coluna <code>linhas_pesquisa</code>. Uma pessoa pode ter vínculos em mais de um grupo.</p>
     </details>
   </article>
   </div>
@@ -121,7 +121,7 @@
 <section id="limites" class="section">
   <p class="eyebrow">03 / LIMITAÇÕES</p>
   <h2>O que o Adito não consegue responder?</h2>
-  <p class="intro">Algumas perguntas exigem dados que a base examinada não reúne. Outras podem ser consultadas nas tabelas de origem, fora das seis visões analíticas do chat, por meio de Explorar dados quando essas tabelas estiverem disponíveis no catálogo.</p>
+  <p class="intro">Algumas perguntas exigem dados que a base examinada não reúne. Outras dependem de informações armazenadas nas tabelas de origem do banco de dados. Tanto o Chat quanto o Explorar dados acessam somente as seis visões analíticas disponíveis, sem acesso direto às tabelas internas do banco.</p>
   <h3 id="dados-faltantes">Perguntas que exigem dados adicionais</h3>
   <div class="table-wrap">
     <table aria-labelledby="dados-faltantes">
@@ -144,13 +144,12 @@
       <tbody>
         <tr><th scope="row">Quem faz parte da equipe de execução de cada projeto de extensão?</th><td>A tabela de equipes registra vínculos de pessoas com projetos de extensão. A consulta de participações mostra o público atendido.</td></tr>
         <tr><th scope="row">Qual é a formação acadêmica de cada pesquisador?</th><td>O banco guarda registros de formação dos titulares, com curso, instituição e período quando preenchidos. Essas informações estão nas tabelas do Lattes.</td></tr>
-        <tr><th scope="row">Quais são as linhas de pesquisa de cada grupo?</th><td>O banco associa grupos às respectivas linhas de pesquisa por meio de vínculos. O chat pode consultar a área do conhecimento, que é mais ampla.</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 <section id="instalacao" class="section"><p class="eyebrow">04 / COMECE A USAR</p><h2>Instalação do Adito</h2><p class="intro">Baixe o instalador oficial do Adito pelo GitHub Releases. Na primeira abertura, o aplicativo solicita a chave institucional dos dados para baixar a base pela internet.</p>
-<article class="card install"><div><span class="tag">DOWNLOAD OFICIAL</span><h3>Baixe o Adito</h3><p>Acesse a página de Releases, escolha a versão indicada pela equipe e baixe o instalador correspondente ao seu sistema operacional.</p></div><a class="button outline" href="https://github.com/SmartIdea-ifes-serra/Adito/releases/latest">Baixar Adito</a></article>
+<article class="card install"><div><span class="tag">DOWNLOAD OFICIAL</span><h3>Baixe o Adito</h3><p>Acesse a página de Releases, escolha a versão indicada pela equipe e baixe o instalador correspondente ao seu sistema operacional.</p></div><a class="button outline" href="https://github.com/SmartIdea-ifes-serra/Adito/releases/latest" target="_blank" rel="noopener noreferrer">Baixar Adito</a></article>
 <h3 class="subheading">Passo a passo</h3>
 <details class="step" open>
   <summary><span class="num">1</span> Baixar o instalador</summary>
@@ -221,7 +220,7 @@
       <p>Abra o <strong>Chat</strong>, digite sua pergunta sobre os dados acadêmicos e envie. Confira a resposta e, quando disponíveis, os gráficos e tabelas. Você pode salvar resultados no Meu painel, montar relatórios em PDF e exportar dados em CSV ou Excel nas versões que oferecem esses recursos.</p>
     </article>
     <article class="card"><span class="big-num">04</span><h3>Explore sem usar IA</h3>
-      <p>Em <strong>Explorar dados</strong>, quando disponível na versão instalada, navegue pelas tabelas e visões, aplique filtros e agrupamentos diretamente na base, sem consumir cota de IA.</p>
+      <p>Em <strong>Explorar dados</strong>, quando disponível na versão instalada, navegue pelas seis visões analíticas, aplique filtros e agrupamentos, sem consumir cota de IA.</p>
     </article>
   </div>
   <div class="callout"><strong>Importante:</strong> a chave institucional dos dados e a chave de API da IA são diferentes. Informe cada uma apenas no campo apropriado do aplicativo. Não compartilhe chaves em mensagens ou capturas de tela. Provedores externos podem ter limites de uso e custos.</div>
@@ -277,7 +276,7 @@
 <h3 class="subheading">Links úteis</h3>
 
 <div class="source-links">
-    <a href="https://github.com/SmartIdea-ifes-serra/Adito#readme">
+    <a href="https://github.com/SmartIdea-ifes-serra/Adito#readme" target="_blank" rel="noopener noreferrer">
         README do projeto
     </a>
 
