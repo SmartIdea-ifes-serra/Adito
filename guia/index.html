@@ -63,6 +63,17 @@
     </details>
   </article>
   <article class="card">
+    <span class="tag">SRC · Extensão</span>
+    <h3>Equipes de execução</h3>
+    <p>Consulte as pessoas que integram as equipes de execução das atividades de extensão, seus vínculos e papéis registrados.</p>
+    <div class="example"><small>PERGUNTA EXEMPLO</small>Quem integra a equipe de execução de cada atividade de extensão?</div>
+    <details>
+      <summary>Detalhe da base</summary>
+      <p><code>vfact_extensao_equipe_execucao_resolved</code></p>
+      <p>Uma linha por vínculo de integrante na equipe de execução. Permite consultar nome do membro, atividade, tipo de atividade, campus, vínculo e papel na equipe. O campus pode conter múltiplos valores.</p>
+    </details>
+  </article>
+  <article class="card">
     <span class="tag">SigPesq · Pesquisa</span>
     <h3>Projetos de pesquisa</h3>
     <p>É possível contar os projetos de pesquisa e agrupá-los pelo ano de início, quando informado. Alguns projetos incluídos a partir de registros de orientação não têm ano de início conhecido.</p>
@@ -96,6 +107,17 @@
     </details>
   </article>
   <article class="card">
+    <span class="tag">Lattes · Pesquisadores</span>
+    <h3>Pesquisadores e currículos</h3>
+    <p>Consulte informações dos pesquisadores, incluindo titulação, bolsa de produtividade, grandes áreas, áreas de atuação, linhas de pesquisa, idiomas e formações acadêmicas.</p>
+    <div class="example"><small>PERGUNTA EXEMPLO</small>Qual é a formação acadêmica e quais são as áreas de atuação de cada pesquisador?</div>
+    <details>
+      <summary>Detalhe da base</summary>
+      <p><code>vfact_pesquisador_curriculo_resolved</code></p>
+      <p>Uma linha por pesquisador com currículo Lattes. As formações acadêmicas, áreas, linhas de pesquisa e idiomas podem conter múltiplos valores.</p>
+    </details>
+  </article>
+  <article class="card">
     <span class="tag">CNPq DGP · Grupos</span>
     <h3>Grupos e seus membros</h3>
     <p>É possível consultar os grupos do Diretório dos Grupos de Pesquisa que possuem membros registrados, distinguindo vínculos ativos e egressos conforme a coleta. Também é possível consultar as linhas de pesquisa registradas para esses grupos. O cadastro geral pode incluir grupos sem membros na visão.</p>
@@ -121,7 +143,7 @@
 <section id="limites" class="section">
   <p class="eyebrow">03 / LIMITAÇÕES</p>
   <h2>O que o Adito não consegue responder?</h2>
-  <p class="intro">Algumas perguntas exigem dados que a base examinada não reúne. Outras dependem de informações armazenadas nas tabelas de origem do banco de dados. Tanto o Chat quanto o Explorar dados acessam somente as oito visões analíticas disponíveis, sem acesso direto às tabelas internas do banco.</p>
+  <p class="intro">Algumas perguntas exigem dados que a base examinada não reúne ou que não estão contemplados nas oito visões analíticas disponíveis. Tanto o Chat quanto o Explorar dados acessam somente essas visões, sem acesso direto às tabelas internas do banco.</p>
   <h3 id="dados-faltantes">Perguntas que exigem dados adicionais</h3>
   <div class="table-wrap">
     <table aria-labelledby="dados-faltantes">
@@ -134,16 +156,6 @@
         <tr><th scope="row">Qual é o cargo funcional oficial de um pesquisador?</th><td>A base não tem cadastro oficial de RH. A carga Lattes registra atuação e enquadramento declarados e deixa de fora o campo de cargo ou função.</td></tr>
         <tr><th scope="row">Quais bolsas foram pagas e quanto foi desembolsado?</th><td>O valor mensal, as datas e o cancelamento permitem calcular previsões e estimativas de investimento. Faltam transações ou comprovantes de pagamento.</td></tr>
         <tr><th scope="row">Quais obras foram produzidas por cada projeto ou grupo?</th><td>É possível cruzar nomes de autores, coordenadores e integrantes. Falta um vínculo da obra com o projeto ou grupo para confirmar a origem da produção.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <h3 id="tabelas-origem">Informações disponíveis somente nas tabelas de origem</h3>
-  <div class="table-wrap">
-    <table aria-labelledby="tabelas-origem">
-      <thead><tr><th scope="col">Pergunta</th><th scope="col">O que foi encontrado no banco</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Quem faz parte da equipe de execução de cada projeto de extensão?</th><td>A tabela de equipes registra vínculos de pessoas com projetos de extensão. A consulta de participações mostra o público atendido.</td></tr>
-        <tr><th scope="row">Qual é a formação acadêmica de cada pesquisador?</th><td>O banco guarda registros de formação dos titulares, com curso, instituição e período quando preenchidos. Essas informações estão nas tabelas do Lattes.</td></tr>
       </tbody>
     </table>
   </div>
@@ -220,7 +232,7 @@
       <p>Abra o <strong>Chat</strong>, digite sua pergunta sobre os dados acadêmicos e envie. Confira a resposta e, quando disponíveis, os gráficos e tabelas. Você pode salvar resultados no Meu painel, montar relatórios em PDF e exportar dados em CSV ou Excel nas versões que oferecem esses recursos.</p>
     </article>
     <article class="card"><span class="big-num">04</span><h3>Explore sem usar IA</h3>
-      <p>Em <strong>Explorar dados</strong>, quando disponível na versão instalada, navegue pelas seis visões analíticas, aplique filtros e agrupamentos, sem consumir cota de IA.</p>
+      <p>Em <strong>Explorar dados</strong>, quando disponível na versão instalada, navegue pelas oito visões analíticas, aplique filtros e agrupamentos, sem consumir cota de IA.</p>
     </article>
   </div>
   <div class="callout"><strong>Importante:</strong> a chave institucional dos dados e a chave de API da IA são diferentes. Informe cada uma apenas no campo apropriado do aplicativo. Não compartilhe chaves em mensagens ou capturas de tela. Provedores externos podem ter limites de uso e custos.</div>
