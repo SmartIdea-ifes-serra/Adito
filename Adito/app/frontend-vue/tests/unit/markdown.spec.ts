@@ -39,4 +39,64 @@ describe('modules/chat/utils/markdown', () => {
       '<ul><li>SRC</li><li>SigPesq</li></ul><ol><li>Primeiro</li><li>Segundo</li></ol><p>Parágrafo final</p>',
     )
   })
+
+  it('agrupa linhas consecutivas em um único parágrafo', () => {
+    const md = [
+      'Esta é a primeira linha da resposta.',
+      'Esta é a continuação do mesmo parágrafo.',
+    ].join('\n')
+
+    expect(renderMarkdown(md)).toBe(
+      '<p>Esta é a primeira linha da resposta. Esta é a continuação do mesmo parágrafo.</p>',
+    )
+  })
+
+  it('separa parágrafos quando existe uma linha em branco', () => {
+    const md = [
+      'Primeiro parágrafo.',
+      '',
+      'Segundo parágrafo.',
+    ].join('\n')
+
+    expect(renderMarkdown(md)).toBe(
+      '<p>Primeiro parágrafo.</p><p>Segundo parágrafo.</p>',
+    )
+  })
+
+  it('renderiza tabelas Markdown com alinhamento das colunas', () => {
+    const md = [
+      '| Projeto | Quantidade |',
+      '|:---|---:|',
+      '| Pesquisa | 120 |',
+      '| Extensão | 85 |',
+    ].join('\n')
+
+    const html = renderMarkdown(md)
+
+    expect(html).toContain('<div class="markdown-table-wrapper">')
+    expect(html).toContain('<th align="left">Projeto</th>')
+    expect(html).toContain('<th align="right">Quantidade</th>')
+    expect(html).toContain('<td align="left">Pesquisa</td>')
+    expect(html).toContain('<td align="right">120</td>')
+    expect(html).toContain('<td align="left">Extensão</td>')
+    expect(html).toContain('</tbody></table></div>')
+  })
+
+  it('preserva quebras de linha e escapa HTML em blocos de código', () => {
+    const md = [
+      '```sql',
+      'SELECT *',
+      'FROM projetos;',
+      '<script>alert("xss")</script>',
+      '```',
+    ].join('\n')
+
+    const html = renderMarkdown(md)
+
+    expect(html).toContain('<pre><code class="language-sql">')
+    expect(html).toContain('SELECT *\nFROM projetos;')
+    expect(html).toContain('&lt;script&gt;')
+    expect(html).not.toContain('<script>')
+    expect(html).toContain('</code></pre>')
+  })
 })

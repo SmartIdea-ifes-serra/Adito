@@ -637,8 +637,8 @@ onBeforeUnmount(() => {
               {{ isSqlCopied ? 'Copiado' : 'Copiar' }}
             </button>
           </div>
-          <div class="p-4 overflow-x-auto max-w-full">
-            <pre class="text-sm text-accent font-mono whitespace-pre">{{ message.sql }}</pre>
+          <div class="p-4 max-w-full overflow-x-auto custom-scrollbar">
+            <pre class="sql-query text-sm text-accent font-mono">{{ message.sql }}</pre>
           </div>
         </div>
 
@@ -737,8 +737,83 @@ onBeforeUnmount(() => {
 }
 
 .chat-markdown :deep(pre) {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  padding: 0.875rem 1rem;
+  margin: 0.75rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  background: var(--bg-surface-elevated);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.chat-markdown :deep(pre code) {
+  display: block;
+  min-width: 0;
+  white-space: inherit;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.chat-markdown :deep(.markdown-table-wrapper) {
+  width: 100%;
+  max-width: 100%;
+  margin: 1rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+}
+
+.chat-markdown :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.chat-markdown :deep(th),
+.chat-markdown :deep(td) {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.chat-markdown :deep(th) {
+  background: var(--bg-surface-elevated);
+  font-weight: 700;
+}
+
+.chat-markdown :deep(tr:last-child td) {
+  border-bottom: 0;
+}
+
+.chat-markdown :deep(th[align="center"]),
+.chat-markdown :deep(td[align="center"]) {
+  text-align: center;
+}
+
+.chat-markdown :deep(th[align="right"]),
+.chat-markdown :deep(td[align="right"]) {
+  text-align: right;
+}
+
+.sql-query {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.7;
 }
 
 .chat-markdown :deep(p) {

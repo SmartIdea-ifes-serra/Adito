@@ -1686,6 +1686,30 @@ class QaAccuracyGuardsTests(unittest.TestCase):
         self.assertIn("pagamento efetivamente comprovado", lower)
         self.assertIn("causas externas", lower)
 
+    def test_answer_prompt_orienta_negrito_seletivo_e_ordem_lattes(self) -> None:
+        from agents.bi_agent.tool import ANSWER_SYSTEM_PROMPT
+
+        lower = ANSWER_SYSTEM_PROMPT.lower()
+        self.assertIn("use negrito com moderação", lower)
+        self.assertIn("não coloque frases inteiras", lower)
+        self.assertIn("currículo ou perfil de um pesquisador", lower)
+        self.assertIn("começando obrigatoriamente pelo nome completo", lower)
+
+        campos = [
+            "nome do pesquisador",
+            "titulação",
+            "instituição de vínculo e campus",
+            "formação acadêmica",
+            "grandes áreas do conhecimento",
+            "áreas de atuação",
+            "linhas de pesquisa",
+            "idiomas",
+            "bolsa de produtividade",
+            "data de atualização do currículo",
+        ]
+        posicoes = [lower.index(campo) for campo in campos]
+        self.assertEqual(posicoes, sorted(posicoes))
+
     def test_orchestrator_prompt_bloqueia_vazamento_de_filtros_preservando_followup(self) -> None:
         from agents.config import ORCHESTRATOR_SYSTEM_PROMPT
 
