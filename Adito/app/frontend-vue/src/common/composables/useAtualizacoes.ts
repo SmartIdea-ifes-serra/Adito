@@ -12,6 +12,7 @@ import {
   type DadosStatus,
 } from '@/common/api/atualizacoes'
 import { useChatApi } from '@/modules/chat/composables/useChatApi'
+import { formatBaseVersion } from '@/modules/chat/utils/historyGroups'
 
 /**
  * Estado único (compartilhado entre a barra lateral, layout principal, configurações e views)
@@ -71,6 +72,7 @@ const versaoAdiada = ref<string | null>(null)
 const dadosReloadSeq = ref(0)
 const ultimaVersaoDadosAtualizada = ref<string | null>(null)
 const toastDadosAtualizados = ref<string | null>(null)
+const avisoInicialExibido = ref(false)
 let verificacao: Promise<void> | null = null
 let verificacaoEmCurso: Promise<void> | null = null
 let ultimaVerificacaoEm = 0
@@ -105,8 +107,9 @@ function fecharToastDados() {
 
 function mostrarToastDados(versao: string | null) {
   limparToastTimer()
-  toastDadosAtualizados.value = versao
-    ? `Dados atualizados para a versão ${versao}`
+  const versaoFormatada = formatBaseVersion(versao) || versao
+  toastDadosAtualizados.value = versaoFormatada
+    ? `Dados atualizados para a versão ${versaoFormatada}`
     : 'Dados atualizados com sucesso'
   toastTimerId = setTimeout(() => {
     toastDadosAtualizados.value = null
@@ -495,6 +498,8 @@ export function useAtualizacoes() {
     dadosReloadSeq,
     ultimaVersaoDadosAtualizada,
     toastDadosAtualizados,
+    avisoInicialExibido,
+    marcarAvisoInicialExibido: () => (avisoInicialExibido.value = true),
     verificar,
     verificarNovamente,
     iniciarMonitoramento,
@@ -532,6 +537,7 @@ export function _resetAtualizacoes(opcoes?: { preservarPreferencia?: boolean }) 
   dadosReloadSeq.value = 0
   ultimaVersaoDadosAtualizada.value = null
   toastDadosAtualizados.value = null
+  avisoInicialExibido.value = false
   verificacao = null
   verificacaoEmCurso = null
   ultimaVerificacaoEm = 0

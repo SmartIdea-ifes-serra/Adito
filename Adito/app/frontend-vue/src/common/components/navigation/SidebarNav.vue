@@ -97,6 +97,7 @@ function handleGlobalShortcut(event: KeyboardEvent) {
     return
   }
   if (event.key === 'Escape' && isSearchOpen.value) {
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
     event.preventDefault()
     event.stopPropagation()
     event.stopImmediatePropagation()
@@ -163,6 +164,13 @@ const menuItems = [
 ]
 
 const visibleMenuItems = computed(() => menuItems)
+
+function isMenuItemActive(path: string): boolean {
+  if (path === '/inicio') {
+    return route.path === '/inicio' || route.path.startsWith('/inicio/')
+  }
+  return route.path === path
+}
 
 const normalizedQuery = computed(() => searchQuery.value.trim().toLowerCase())
 
@@ -390,7 +398,7 @@ function toggleTheme() {
 
       <p
         v-if="!isEffectivelyCollapsed"
-        class="mt-1.5 text-[12.5px] font-medium tracking-[0.03em] text-white/65 whitespace-nowrap"
+        class="mt-1.5 text-xs font-medium tracking-[0.03em] text-white/65 whitespace-nowrap"
       >
         Pesquisa e extensão
       </p>
@@ -405,7 +413,7 @@ function toggleTheme() {
             type="text"
             aria-label="Filtrar conversas"
             placeholder="Buscar nas conversas..."
-            class="w-full rounded-lg border border-white/15 bg-white/[0.08] py-2 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-white/35 focus:bg-white/[0.12] focus:outline-none"
+            class="sidebar-search-input w-full rounded-lg border border-white/15 bg-white/[0.08] py-2 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-white/35 focus:bg-white/[0.12] focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
           />
           <button
             v-if="searchQuery"
@@ -427,7 +435,7 @@ function toggleTheme() {
         :key="item.path"
         :class="[
           'group relative mb-1 flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-all duration-150',
-          route.path === item.path
+          isMenuItemActive(item.path)
             ? 'border-white/[0.14] bg-white/[0.12] text-white dark:border-[rgba(54,146,81,0.3)] dark:bg-[rgba(43,122,66,0.25)]'
             : 'border-transparent text-white/80 hover:bg-white/[0.07] hover:text-white',
           isEffectivelyCollapsed ? 'justify-center px-0' : '',
@@ -437,14 +445,14 @@ function toggleTheme() {
         @click="closeSidebar"
       >
         <span
-          v-if="route.path === item.path"
+          v-if="isMenuItemActive(item.path)"
           class="h-4 w-[3px] shrink-0 rounded-full bg-white/90 dark:bg-[#68d388]"
         />
         <component
           :is="item.icon"
           :class="[
             'h-[18px] w-[18px] shrink-0 transition-colors duration-150',
-            route.path === item.path
+            isMenuItemActive(item.path)
               ? 'text-white dark:text-[#68d388]'
               : 'text-white/80 group-hover:text-white',
           ]"
@@ -452,8 +460,8 @@ function toggleTheme() {
         <span
           v-if="!isEffectivelyCollapsed"
           :class="[
-            'flex-1 text-[15px] tracking-[0.005em]',
-            route.path === item.path
+            'flex-1 text-sm tracking-[0.005em]',
+            isMenuItemActive(item.path)
               ? 'font-semibold text-white'
               : 'font-medium text-white/85 group-hover:text-white',
           ]"
@@ -479,10 +487,10 @@ function toggleTheme() {
     <!-- Conversas -->
     <div v-if="!isEffectivelyCollapsed" class="no-scrollbar flex-1 overflow-y-auto px-3 py-3">
       <div class="mb-2.5 flex items-center justify-between px-1">
-        <span class="text-[13px] font-semibold uppercase tracking-[0.08em] text-white/70">
+        <span class="text-xs font-semibold uppercase tracking-[0.08em] text-white/70">
           Conversas
         </span>
-        <span class="text-[13px] font-medium tabular-nums text-white/60">
+        <span class="text-xs font-medium tabular-nums text-white/60">
           {{ conversations.length }}
         </span>
       </div>
@@ -510,7 +518,7 @@ function toggleTheme() {
             v-for="{ conversation, snippet } in searchResults"
             :key="conversation.id"
             :class="[
-              'conv-item group relative flex cursor-pointer items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-[14.5px] transition-colors',
+              'conv-item group relative flex cursor-pointer items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors',
               currentConvId === conversation.id && route.path === '/chat'
                 ? 'bg-white/[0.15] text-white font-medium'
                 : 'text-white/85 hover:bg-white/[0.08] hover:text-white',
@@ -522,7 +530,7 @@ function toggleTheme() {
                 <Pin v-if="conversation.isPinned" class="h-3.5 w-3.5 shrink-0 text-emerald-300" />
                 <span class="truncate leading-snug">{{ conversation.title }}</span>
               </div>
-              <p v-if="snippet" class="mt-0.5 truncate text-[13px] text-white/65">
+              <p v-if="snippet" class="mt-0.5 truncate text-xs text-white/65">
                 {{ snippet }}
               </p>
             </div>
@@ -548,7 +556,7 @@ function toggleTheme() {
                 v-for="conversation in group.items"
                 :key="conversation.id"
                 :class="[
-                  'conv-item group relative flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[14.5px] transition-colors',
+                  'conv-item group relative flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors',
                   currentConvId === conversation.id && route.path === '/chat'
                     ? 'bg-white/[0.15] text-white font-medium'
                     : 'text-white/85 hover:bg-white/[0.08] hover:text-white',
@@ -575,7 +583,7 @@ function toggleTheme() {
                     type="text"
                     maxlength="255"
                     aria-label="Renomear conversa"
-                    class="w-full min-w-0 rounded border border-white/30 bg-black/25 px-2 py-0.5 text-[14.5px] text-white focus:border-white/60 focus:outline-none"
+                    class="w-full min-w-0 rounded border border-white/30 bg-black/25 px-2 py-0.5 text-sm text-white focus:border-white/60 focus:outline-none"
                     @click.stop
                     @keydown.enter.prevent="saveRename(conversation.id)"
                     @keydown.esc.prevent="cancelRename"
@@ -724,5 +732,14 @@ function toggleTheme() {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.sidebar-search-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.sidebar-search-input:focus-visible {
+  outline: none;
 }
 </style>

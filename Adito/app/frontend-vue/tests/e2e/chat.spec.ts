@@ -169,8 +169,8 @@ test.describe('Chat estratégico', () => {
     await input.fill('Listar projetos por área')
     await input.press('Enter')
 
-    // Padrão na tabela mostra 10 de 15 registros
-    await expect(page.getByText('Mostrando 10 de 15 registros')).toBeVisible()
+    // Tabela exibe todos os 15 registros com rolagem
+    await expect(page.getByText('15 registros', { exact: true })).toBeVisible()
 
     // Exportar CSV (.csv) — garante que o menu fica 100% visível dentro da viewport
     const exportBtn = page.getByTestId('chat-export-btn').last()
@@ -317,6 +317,125 @@ test.describe('Chat estratégico', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.waitForTimeout(150)
     await assertNoHorizontalOverflow()
+
+    expect(getErrors()).toEqual([])
+  })
+
+  test('reutiliza conversa vazia sem duplicar, isola rascunho por chat e mantém barra próxima da base', async ({ page }) => {
+    const getErrors = trackPageErrors(page)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await installTauriMock(page)
+    await page.goto('/#/chat')
+
+    const input = page.getByLabel('Pergunta sobre pesquisa e extensão')
+    const newChatBtn = page.getByRole('button', { name: 'Novo chat' })
+    const existingConv = page.locator('.conv-item', { hasText: 'Panorama de Projetos' }).first()
+    await expect(existingConv).toBeVisible()
+
+    // Clica várias vezes em "Novo chat": cria apenas uma "Nova Conversa" e foca o campo
+    await newChatBtn.click()
+    await newChatBtn.click()
+    await expect(page.locator('.conv-item', { hasText: 'Nova Conversa' })).toHaveCount(1)
+    await expect(input).toBeFocused()
+
+    // Digita rascunho na nova conversa e troca para a conversa existente: rascunho não vaza
+    await input.fill('Rascunho exclusivo da nova conversa')
+    await existingConv.click()
+    await expect(input).toHaveValue('')
+
+    // Digita rascunho próprio na conversa existente
+    await input.fill('Rascunho da conversa existente')
+
+    // Clicar em "Novo chat" reutiliza a conversa vazia existente com o rascunho dela preservado
+    await newChatBtn.click()
+    await expect(page.locator('.conv-item', { hasText: 'Nova Conversa' })).toHaveCount(1)
+    await expect(input).toHaveValue('Rascunho exclusivo da nova conversa')
+    await expect(input).toBeFocused()
+
+    // Voltar para a conversa existente restaura o rascunho dela
+    await existingConv.click()
+    await expect(input).toHaveValue('Rascunho da conversa existente')
+
+    // Barra de digitação posicionada próxima da base da janela (com folga compacta para o aviso de IA)
+    const promptBox = await page.getByTestId('chat-prompt-box').boundingBox()
+    expect(promptBox).not.toBeNull()
+    const distanceToBottom = 800 - (promptBox!.y + promptBox!.height)
+    expect(distanceToBottom).toBeLessThan(60)
+    expect(distanceToBottom).toBeGreaterThan(20)
+
+    expect(getErrors()).toEqual([])
+  })
+
+  test('volta do Início na mesma conversa e na mesma rolagem', async ({ page }) => {
+    const getErrors = trackPageErrors(page)
+    await installTauriMock(page)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/#/chat')
+    await page.locator('.conv-item', { hasText: 'Panorama de Projetos' }).click()
+
+    const input = page.getByLabel('Pergunta sobre pesquisa e extensão')
+    for (const question of ['Quantas bolsas existem?', 'Quantos projetos existem por grande área?']) {
+      await input.fill(question)
+      await input.press('Enter')
+      await expect(page.getByRole('button', { name: 'Parar geração' })).toBeHidden()
+    }
+
+    const scroll = page.getByTestId('chat-scroll-container')
+    await expect.poll(() => scroll.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(500)
+    await scroll.evaluate((el) => { el.scrollTop = 400 })
+
+    await page.getByRole('link', { name: 'Início' }).first().click()
+    await expect(page).toHaveURL(/#\/inicio/)
+    await page.getByRole('link', { name: 'Chat' }).first().click()
+
+    await expect(page.getByText('Quantos projetos existem?').first()).toBeVisible()
+    await expect.poll(() => scroll.evaluate((el) => Math.round(el.scrollTop))).toBe(400)
+
+    // Troca de conversa pela barra lateral e volta: mantém a posição.
+    await page.getByRole('button', { name: 'Novo chat' }).click()
+    await page.locator('.conv-item', { hasText: 'Panorama de Projetos' }).click()
+    await expect(page.getByText('Quantos projetos existem?').first()).toBeVisible()
+    await page.waitForTimeout(600)
+    await expect.poll(() => scroll.evaluate((el) => Math.round(el.scrollTop))).toBe(400)
+
+    expect(getErrors()).toEqual([])
+
+    // Início -> "?novo=1" abre conversa nova sem apagar a posição guardada da anterior.
+    // Sem checar erros aqui: o ApexCharts já dá "Element not found" nesse caminho na development.
+    await page.getByRole('link', { name: 'Início' }).first().click()
+    await expect(page).toHaveURL(/#\/inicio/)
+    await page.evaluate(() => { window.location.hash = '#/chat?novo=1' })
+    await expect(page).toHaveURL(/#\/chat$/)
+    await page.locator('.conv-item', { hasText: 'Panorama de Projetos' }).click()
+    await expect(page.getByText('Quantos projetos existem?').first()).toBeVisible()
+    await page.waitForTimeout(600)
+    await expect.poll(() => scroll.evaluate((el) => Math.round(el.scrollTop))).toBe(400)
+  })
+
+  test('abre no fim a conversa não rolada e volta no fim quando a resposta chega em outra aba', async ({ page }) => {
+    const getErrors = trackPageErrors(page)
+    await installTauriMock(page, { chatStreamDelayMs: 1500 })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/#/chat')
+    const scroll = page.getByTestId('chat-scroll-container')
+    const distanciaDoFim = () => scroll.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight))
+
+    await page.locator('.conv-item', { hasText: 'Panorama de Projetos' }).click()
+    await expect(page.getByText('Quantos projetos existem?').first()).toBeVisible()
+    await expect.poll(distanciaDoFim).toBeLessThanOrEqual(24)
+
+    const input = page.getByLabel('Pergunta sobre pesquisa e extensão')
+    await input.fill('Quantos projetos existem por grande área?')
+    await input.press('Enter')
+    await expect(page.getByRole('button', { name: 'Parar geração' })).toBeVisible()
+    await page.getByRole('link', { name: 'Início' }).first().click()
+    await expect(page).toHaveURL(/#\/inicio/)
+    await page.waitForTimeout(3000)
+    await page.getByRole('link', { name: 'Chat' }).first().click()
+
+    await expect(page.getByRole('button', { name: /Ver SQL Gerado/i }).last()).toBeVisible()
+    await expect.poll(() => scroll.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(300)
+    await expect.poll(distanciaDoFim).toBeLessThanOrEqual(24)
 
     expect(getErrors()).toEqual([])
   })

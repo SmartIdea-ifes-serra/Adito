@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowRight, Database, Download, Loader2, X } from 'lucide-vue-next'
 import { useAtualizacoes } from '@/common/composables/useAtualizacoes'
+import { formatBaseVersion } from '@/modules/chat/utils/historyGroups'
 
 /**
- * Aviso discreto no rodapé da barra lateral: não abre sozinho nem bloqueia o uso.
- * Ao clicar, abre o diálogo centralizado na tela com as atualizações disponíveis.
+ * Aviso no rodapé da barra lateral com diálogo centralizado de atualizações disponíveis.
+ * Quando há atualização disponível na inicialização (em modo manual ou quando os dados exigem nova chave),
+ * abre automaticamente uma vez na sessão; após fechar com "Deixar para depois", continua acessível na barra lateral.
  */
 const props = defineProps<{ collapsed?: boolean }>()
 
@@ -13,12 +15,16 @@ const {
   app,
   dadosNovos,
   temAtualizacao,
+  precisaPrimeiraCarga,
+  autoAtualizar,
+  avisoInicialExibido,
   instalandoApp,
   baixandoAppEmSegundoPlano,
   appProntoParaReinicio,
   instalandoDados,
   progressoApp,
   erro,
+  marcarAvisoInicialExibido,
   instalarApp,
   instalarDados,
   limparErro,
@@ -28,11 +34,24 @@ const aberto = ref(false)
 const chave = ref('')
 const ocupado = computed(() => instalandoApp.value || instalandoDados.value)
 
+watch(
+  [temAtualizacao, autoAtualizar, precisaPrimeiraCarga, app, dadosNovos],
+  ([disponivel, auto, primeiroUso, appDisponivel, dados]) => {
+    if (!disponivel || primeiroUso || avisoInicialExibido.value) return
+    // No modo automático, atualizações do app ou dados sem troca de chave ocorrem silenciosamente em segundo plano.
+    if (auto && (Boolean(appDisponivel) || !dados?.precisa_chave)) return
+    marcarAvisoInicialExibido()
+    aberto.value = true
+  },
+  { immediate: true },
+)
+
 function tamanhoMb(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
 }
 
 function alternar() {
+  marcarAvisoInicialExibido()
   aberto.value = !aberto.value
   if (!aberto.value) limparErro()
 }
@@ -104,7 +123,7 @@ onBeforeUnmount(() => {
       :aria-expanded="aberto"
       :title="props.collapsed ? 'Atualização disponível' : undefined"
       :class="[
-        'flex w-full items-center gap-2.5 rounded-lg border border-white/[0.14] bg-white/[0.06] text-[14.5px] font-medium text-white transition-colors hover:bg-white/[0.12]',
+        'flex w-full items-center gap-2.5 rounded-lg border border-white/[0.14] bg-white/[0.06] text-sm font-medium text-white transition-colors hover:bg-white/[0.12]',
         props.collapsed ? 'justify-center p-2.5' : 'px-3.5 py-2.5'
       ]"
       @click="alternar"
@@ -175,7 +194,7 @@ onBeforeUnmount(() => {
                   </div>
                   <span
                     v-if="temAmbasAtualizacoes"
-                    class="rounded-full bg-[var(--accent-light)] px-2 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)] dark:bg-[#2B7A42]/25 dark:text-[#68d388]"
+                    class="rounded-full bg-[var(--accent-light)] px-2 py-0.5 text-xs font-semibold text-[var(--brand-primary)] dark:bg-[#2B7A42]/25 dark:text-[#68d388]"
                   >
                     Recomendado primeiro
                   </span>
@@ -214,7 +233,7 @@ onBeforeUnmount(() => {
                   <span>Dados novos</span>
                 </div>
                 <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                  Versão {{ dadosNovos.versao }} ({{ tamanhoMb(dadosNovos.tamanho) }}). Não precisa reinstalar o aplicativo.
+                  Versão {{ formatBaseVersion(dadosNovos.versao) || dadosNovos.versao }} ({{ tamanhoMb(dadosNovos.tamanho) }}). Não precisa reinstalar o aplicativo.
                 </p>
                 <form class="mt-3 flex flex-col gap-2" @submit.prevent="atualizarDados">
                   <template v-if="dadosNovos.precisa_chave">
@@ -231,7 +250,7 @@ onBeforeUnmount(() => {
                   <button
                     v-if="temAmbasAtualizacoes"
                     type="submit"
-                    class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--brand-primary)]/40 bg-[var(--accent-light)] px-4 py-2 text-xs font-semibold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#68d388]/40 dark:bg-[#2B7A42]/20 dark:text-[#68d388] dark:hover:bg-[#2B7A42] dark:hover:text-white"
+                    class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--brand-primary)]/30 bg-[var(--accent-light)] px-4 py-2 text-xs font-semibold text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-primary)]/65 hover:bg-[#d5e7dc] hover:text-[var(--brand-dark)] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#68d388]/30 dark:bg-[#2B7A42]/20 dark:text-[#68d388] dark:hover:border-[#68d388]/65 dark:hover:bg-[#2B7A42]/35 dark:hover:text-[#8de0a8]"
                     :disabled="!podeAtualizarDados"
                   >
                     <template v-if="instalandoDados">

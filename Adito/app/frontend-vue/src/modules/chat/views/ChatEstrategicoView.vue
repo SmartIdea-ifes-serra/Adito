@@ -1,7 +1,12 @@
+<script lang="ts">
+// Fica fora do setup para sobreviver quando o Chat é recriado ao trocar de aba.
+const rolagemPorConversa = new Map<string, number>()
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-vue-next'
+import { AlertCircle, CheckCircle2, RefreshCw, X } from 'lucide-vue-next'
 
 import { exportarTabela } from '@/common/api/export'
 import { useToast } from '@/common/composables/useToast'
@@ -28,6 +33,11 @@ const { toast, showToast } = useToast()
 
 const {
   currentConvId,
+  focusInputSeq,
+  pendingInputFocus,
+  consumeInputFocus,
+  getDraft,
+  setDraft,
   ensureFreshConversation,
   updateConversationById,
   replaceConversationId,
@@ -72,7 +82,19 @@ const {
   closePin
 } = useChatPin(showToast)
 
-const input = ref('')
+const chatInputRef = ref<InstanceType<typeof ChatInputArea> | null>(null)
+const input = computed({
+  get: () => getDraft(currentConvId.value),
+  set: (value: string) => setDraft(currentConvId.value, value),
+})
+
+const focusChatInputIfPending = () => {
+  if (!pendingInputFocus.value) return
+  consumeInputFocus()
+  void nextTick(() => chatInputRef.value?.focus())
+}
+
+watch(focusInputSeq, focusChatInputIfPending)
 
 // ── Relatório (EPIC-14): modelo fixo a partir das respostas da conversa, sem LLM ──
 const reportFormOpen = ref(false)
@@ -146,72 +168,131 @@ const starterCategories = [
   {
     key: 'pesquisa',
     label: 'Pesquisa',
-    subtitle: 'Projetos & SigPesq',
+    subtitle: 'Projetos e Orientações',
     questions: [
       'Quantos projetos de pesquisa estão cadastrados por área de conhecimento?',
-      'Quais pesquisadores coordenam mais projetos de pesquisa ativos?',
-      'Qual a distribuição de projetos de pesquisa por campus e natureza?'
+      'Quais pesquisadores coordenam mais projetos de pesquisa aprovados?',
+      'Quantas orientações de pesquisa existem por modalidade (bolsistas e voluntários) e por agência financiadora?'
     ]
   },
   {
     key: 'extensao',
     label: 'Extensão',
-    subtitle: 'Ações & SRC',
+    subtitle: 'Ações, Equipes e Público Atendido',
     questions: [
-      'Quantas ações e atividades de extensão foram registradas por área?',
-      'Qual o total de participantes certificados nas atividades de extensão?',
-      'Quais ações de extensão possuem maior carga horária acumulada?'
+      'Quantas ações de extensão foram registradas por tipo de ação e órgão de fomento?',
+      'Quantos extensionistas e bolsistas distintos atuam nas equipes de execução das ações de extensão?',
+      'Qual o total de público atendido certificado e a carga horária acumulada nas ações de extensão?'
     ]
   },
   {
     key: 'grupos',
-    label: 'Grupos CNPq',
-    subtitle: 'Diretório & Linhas',
+    label: 'Grupos de Pesquisa',
+    subtitle: 'Grupos e Membros',
     questions: [
       'Quais grupos de pesquisa estão certificados no diretório do CNPq?',
-      'Quantas linhas de pesquisa e membros ativos existem por grupo?',
-      'Qual a evolução de criação dos grupos de pesquisa por ano?'
+      'Quais grupos de pesquisa certificados possuem mais membros ativos?',
+      'Qual a evolução de criação dos grupos de pesquisa por ano e área de conhecimento?'
     ]
   },
   {
     key: 'producao',
-    label: 'Produção Lattes',
-    subtitle: 'Artigos, Livros & Patentes',
+    label: 'Produção Científica',
+    subtitle: 'Artigos, Eventos e Patentes',
     questions: [
-      'Qual a evolução anual de artigos publicados e trabalhos em eventos?',
-      'Quantos livros, capítulos e patentes foram registrados pelos pesquisadores?',
-      'Quais grandes áreas concentram o maior volume de produção científica?'
+      'Qual a evolução anual de artigos em periódicos e trabalhos completos em congressos?',
+      'Quantos livros, capítulos, patentes e softwares foram registrados pelos pesquisadores?',
+      'Quais são os 10 veículos de publicação com maior número de artigos em periódicos?'
     ]
   },
   {
     key: 'pesquisadores',
     label: 'Pesquisadores',
-    subtitle: 'Docentes & Orientações',
+    subtitle: 'Currículos, Titulação e Bolsas',
     questions: [
-      'Qual a distribuição de pesquisadores por titulação acadêmica?',
-      'Quantas orientações concluídas e em andamento constam nos currículos?',
-      'Quais pesquisadores possuem bolsa de produtividade ou mais orientações?'
+      'Qual a distribuição dos pesquisadores com currículo Lattes por titulação acadêmica?',
+      'Quantos pesquisadores com currículo Lattes possuem bolsa de produtividade do CNPq (PQ ou DT) por categoria?',
+      'Quais pesquisadores possuem o currículo Lattes atualizado mais recentemente?'
     ]
   }
 ]
 
+const chatScrollContainer = () => document.querySelector<HTMLElement>('[data-testid="chat-scroll-container"]')
+
 const scrollToBottom = async () => {
   await nextTick()
+  const container = chatScrollContainer()
+  if (container) {
+    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+    return
+  }
   const anchor = document.getElementById('chat-bottom-anchor')
-  anchor?.scrollIntoView({ behavior: 'smooth' })
+  anchor?.scrollIntoView({ behavior: 'smooth', block: 'end' })
 }
 
 // Só rola com mensagem nova ou texto chegando no fim; abrir SQL ou trocar gráfico lá em cima não rola.
-watch(() => {
+// Na troca de conversa não rola: quem posiciona é restaurarRolagem.
+watch([currentConvId, () => {
   const last = messages.value.at(-1)
   // Texto, não array: array novo a cada leitura dispararia o watch sempre.
   return [messages.value.length, last?.id, last?.text?.length, last?.trace?.steps.length, last?.trace?.steps.at(-1)?.details?.length].join('|')
-}, scrollToBottom)
-watch(isCurrentConvLoading, scrollToBottom)
-watch(reportFormOpen, open => { if (open) scrollToBottom() })
+}], ([convId], [convIdAntes]) => {
+  if (convId === convIdAntes) void scrollToBottom()
+})
+watch([currentConvId, isCurrentConvLoading], ([convId], [convIdAntes]) => {
+  if (convId === convIdAntes) void scrollToBottom()
+})
+
+const pertoDoFim = (container: HTMLElement) => container.scrollHeight - container.scrollTop - container.clientHeight <= 24
+const salvarRolagem = (convId: string | null | undefined) => {
+  const container = chatScrollContainer()
+  if (!convId || !container) return
+  // Quem saiu no fim volta no fim, mesmo que uma resposta tenha chegado em segundo plano.
+  if (pertoDoFim(container)) rolagemPorConversa.delete(convId)
+  else rolagemPorConversa.set(convId, container.scrollTop)
+}
+// Até a 1ª restauração o DOM ainda não mostra a posição da conversa: salvar ali gravaria 0 por cima (ex.: ?novo=1).
+let rolagemRestaurada = false
+// Volta ao ponto onde a conversa estava; sem posição guardada, vai ao fim.
+const restaurarRolagem = async (convId = currentConvId.value) => {
+  await nextTick()
+  if (convId !== currentConvId.value) return
+  const container = chatScrollContainer()
+  if (!container) return
+  const salvo = convId ? rolagemPorConversa.get(convId) : undefined
+  container.scrollTop = salvo ?? container.scrollHeight
+  rolagemRestaurada = true
+}
+watch(currentConvId, (novo, antigo) => {
+  if (rolagemRestaurada) salvarRolagem(antigo)
+  void restaurarRolagem(novo)
+})
+// Gráficos, tabelas e relatórios chegam depois (loadRows) e aumentam a altura: quem estava no fim continua no fim.
+// O watch roda antes do DOM mudar, então pertoDoFim mede a posição de antes da carga.
+watch([currentConvId, () => messages.value.filter((m) => m.needsRows || (m.report && !m.report.loaded)).length], ([convId], [convIdAntes]) => {
+  const container = chatScrollContainer()
+  if (convId === convIdAntes && container && pertoDoFim(container)) void scrollToBottom()
+})
+onMounted(() => { void restaurarRolagem() })
+onBeforeUnmount(() => {
+  if (rolagemRestaurada) salvarRolagem(currentConvId.value)
+})
+const onReportModalKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && reportFormOpen.value) {
+    reportFormOpen.value = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', onReportModalKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onReportModalKeydown)
+})
 
 const cancelCurrentQuestion = () => {
-  if (pinModalOpen.value) return
+  if (pinModalOpen.value || reportFormOpen.value) return
   if (!currentConvId.value || !isCurrentConvLoading.value) return
   cancelStream(currentConvId.value)
 }
@@ -229,6 +310,7 @@ let isViewMounted = false
 onMounted(() => {
   isViewMounted = true
   window.addEventListener('keydown', handleGlobalKeydown)
+  focusChatInputIfPending()
   checkHealth().then((status) => {
     healthOnline.value = status
   })
@@ -268,8 +350,8 @@ onBeforeUnmount(() => {
 })
 
 const sendQuestion = async (questionText?: string) => {
-  const userInput = (questionText ?? input.value).trim()
   const activeConversationId = currentConvId.value
+  const userInput = (questionText ?? getDraft(activeConversationId)).trim()
   if (!userInput || !activeConversationId || isConversationLoading(activeConversationId)) return
   if (!llmConfigured.value) {
     const provLabel = user.value?.llm_provider_label || 'Gemini'
@@ -277,7 +359,7 @@ const sendQuestion = async (questionText?: string) => {
     return
   }
 
-  input.value = ''
+  setDraft(activeConversationId, '')
 
   let targetConvId = activeConversationId
 
@@ -535,18 +617,18 @@ const handleExport = async ({ message, format }: { message: ChatMessage; format:
 
     <transition
       enter-active-class="transition duration-300 ease-out"
-      enter-from-class="opacity-0 translate-y-2"
+      enter-from-class="opacity-0 -translate-y-2"
       enter-to-class="opacity-100 translate-y-0"
       leave-active-class="transition duration-200 ease-in"
       leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 translate-y-2"
+      leave-to-class="opacity-0 -translate-y-2"
     >
       <div
         v-if="toast"
         role="status"
         data-testid="chat-toast"
         :class="[
-          'fixed right-4 bottom-4 z-[70] max-w-sm rounded-2xl px-4 py-3 shadow-2xl border flex items-start gap-3',
+          'fixed top-4 left-1/2 -translate-x-1/2 z-[70] max-w-md rounded-2xl px-4 py-3 shadow-2xl border flex items-start gap-3',
           toast.type === 'success'
             ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-300'
             : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300'
@@ -572,20 +654,37 @@ const handleExport = async ({ message, format }: { message: ChatMessage; format:
           @export="handleExport"
           @suggest="sendQuestion($event)"
           @chart-type="rememberChartType"
-        >
-          <template #after-messages>
-            <ChatReportForm
-              v-if="reportFormOpen && reportOptions.length"
-              :key="currentConvId ?? 'none'"
-              :options="reportOptions"
-              :default-title="currentConversation?.title || 'Relatório'"
-              :saving="reportSaving"
-              :error="reportError"
-              @cancel="reportFormOpen = false"
-              @generate="generateReport"
-            />
-          </template>
-        </ChatConversation>
+        />
+        <Teleport to="body">
+          <div
+            v-if="reportFormOpen && reportOptions.length"
+            class="fixed inset-0 z-[85] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Criar relatório"
+            @click.self="reportFormOpen = false"
+          >
+            <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl">
+              <button
+                type="button"
+                class="absolute right-4 top-4 z-10 cursor-pointer rounded-md p-1.5 text-text-muted transition-colors hover:bg-surface-elevated hover:text-text-primary"
+                aria-label="Fechar relatório"
+                @click="reportFormOpen = false"
+              >
+                <X class="h-4 w-4" />
+              </button>
+              <ChatReportForm
+                :key="currentConvId ?? 'none'"
+                :options="reportOptions"
+                :default-title="currentConversation?.title || 'Relatório'"
+                :saving="reportSaving"
+                :error="reportError"
+                @cancel="reportFormOpen = false"
+                @generate="generateReport"
+              />
+            </div>
+          </div>
+        </Teleport>
         <div
           v-if="healthOnline === false"
           role="alert"
@@ -622,6 +721,7 @@ const handleExport = async ({ message, format }: { message: ChatMessage; format:
           :conversation-contexto-id="currentConversation?.contextoId"
         />
         <ChatInputArea
+          ref="chatInputRef"
           v-model="input"
           :loading="isCurrentConvLoading"
           :disable-escape="pinModalOpen"

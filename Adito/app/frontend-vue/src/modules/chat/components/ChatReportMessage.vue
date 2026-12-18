@@ -15,6 +15,7 @@ import {
 } from '@/modules/chat/utils/report'
 import { dadosStatus } from '@/common/api/atualizacoes'
 import { useAtualizacoes } from '@/common/composables/useAtualizacoes'
+import { formatBaseVersion } from '@/modules/chat/utils/historyGroups'
 
 const props = defineProps<{
   message: ChatMessage
@@ -26,6 +27,7 @@ const views = computed(() => report.value.sections.map(section => sectionView(se
 const entries = computed(() => report.value.sections.map((section, index) => ({ section, view: views.value[index], index })))
 const openSql = ref<Record<number, boolean>>({})
 const dataVersion = ref<string | null>(null)
+const formattedDataVersion = computed(() => formatBaseVersion(dataVersion.value) || dataVersion.value)
 const appVersion = ref<string | null>(null)
 const isCopied = ref(false)
 const printing = ref(false)
@@ -171,7 +173,7 @@ onBeforeUnmount(() => {
 
       <article class="rounded-2xl border border-border-subtle bg-surface shadow-premium overflow-hidden" :aria-label="`Relatório: ${report.title}`">
         <header class="border-b border-border-subtle bg-surface-elevated/50 px-5 py-4 dark:border-white/[0.06]">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-accent">
             <FileText class="h-3.5 w-3.5" />
             Relatório
           </span>
@@ -179,10 +181,10 @@ onBeforeUnmount(() => {
           <p class="mt-1 text-xs text-text-secondary">
             Gerado em {{ formatDateTime(report.generatedAt) }}
             <template v-if="report.contextoNome"> · {{ report.contextoNome }}</template>
-            <template v-if="dataVersion"> · Dados de {{ dataVersion }}</template>
+            <template v-if="formattedDataVersion"> · Dados de {{ formattedDataVersion }}</template>
             · {{ report.sections.length }} {{ report.sections.length === 1 ? 'seção' : 'seções' }}
           </p>
-          <p class="mt-1 text-[11px] text-text-muted">Números calculados diretamente dos dados atuais, sem uso de IA.</p>
+          <p class="mt-1 text-xs text-text-muted">Números calculados diretamente dos dados atuais, sem uso de IA.</p>
         </header>
 
         <section
@@ -220,7 +222,7 @@ onBeforeUnmount(() => {
             v-else-if="view.kind === 'scalar'"
             class="mt-4 inline-flex flex-col rounded-xl border border-border-subtle bg-surface-elevated/50 px-5 py-3"
           >
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{{ view.label }}</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">{{ view.label }}</span>
             <span class="text-3xl font-semibold text-primary dark:text-slate-100">{{ view.value }}</span>
           </div>
 
@@ -232,7 +234,7 @@ onBeforeUnmount(() => {
               :row-limit="10"
             />
             <ChatResultTable :rows="view.rows" :field-formats="section.fieldFormats" />
-            <p class="mt-2 px-1 text-[11px] font-medium text-text-muted">
+            <p class="mt-2 px-1 text-xs font-medium text-text-muted">
               Mostrando {{ view.rows.length }} de {{ view.total }} registros
             </p>
           </template>
@@ -248,7 +250,7 @@ onBeforeUnmount(() => {
           </button>
           <pre
             v-if="openSql[index]"
-            class="mt-2 max-w-full overflow-x-auto whitespace-pre rounded-lg border border-border-subtle bg-surface-elevated p-3 font-mono text-xs text-accent dark:border-white/[0.06] dark:bg-black/20"
+            class="mt-2 max-w-full whitespace-pre-wrap break-words leading-relaxed rounded-lg border border-border-subtle bg-surface-elevated p-3 font-mono text-xs text-accent dark:border-white/[0.06] dark:bg-black/20"
           >{{ section.sql }}</pre>
         </section>
       </article>
